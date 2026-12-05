@@ -800,7 +800,7 @@ function renderInventario() {
 
   const rows = inventory.filter(r =>
     (state.warehouseFilter === 'all' || String(r.warehouse_id) === String(state.warehouseFilter)) &&
-    (!state.search || r.wine_name.toLowerCase().includes(state.search) || r.code.toLowerCase().includes(state.search))
+    (!state.search || r.wine_name.toLowerCase().includes(state.search) || r.code.toLowerCase().includes(state.search) || (r.rack_number || '').toLowerCase().includes(state.search))
   );
 
   $('#viewRoot').innerHTML = `
@@ -812,12 +812,13 @@ function renderInventario() {
       <div class="box-body">
         <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(t('navInventario'))}">
           <table class="data-table">
-            <thead><tr><th>${esc(t('warehouse'))}</th><th>${esc(t('colCode'))}</th><th>${esc(t('colWine'))}</th><th>${esc(t('colProducer'))}</th><th>${esc(t('colVintage'))}</th><th>${esc(t('colQty'))}</th><th>${esc(t('colValue'))}</th><th>${esc(t('colActions'))}</th></tr></thead>
+            <thead><tr><th>${esc(t('warehouse'))}</th><th>${esc(t('colCode'))}</th><th>Rack #</th><th>${esc(t('colWine'))}</th><th>${esc(t('colProducer'))}</th><th>${esc(t('colVintage'))}</th><th>${esc(t('colQty'))}</th><th>${esc(t('colValue'))}</th><th>${esc(t('colActions'))}</th></tr></thead>
             <tbody>
               ${rows.map(r => `
                 <tr>
                   <td data-label="${esc(t('warehouse'))}"><span class="pill pill-wine">${esc(r.warehouse_name)}</span></td>
                   <td data-label="${esc(t('colCode'))}">${esc(r.code)}</td>
+                  <td data-label="Rack #"><span class="pill">${esc(r.rack_number || '-')}</span></td>
                   <td data-label="${esc(t('colWine'))}"><strong>${esc(r.wine_name)}</strong></td>
                   <td data-label="${esc(t('colProducer'))}">${esc(r.producer_name || '-')}</td>
                   <td data-label="${esc(t('colVintage'))}">${esc(r.vintage || 'NV')}</td>
@@ -851,7 +852,7 @@ function renderArticoli(showCodesOnly = false) {
   $('#addWineBtn').onclick = () => openWineModal();
 
   const rows = wines.filter(w =>
-    (!state.search || w.name.toLowerCase().includes(state.search) || w.code.toLowerCase().includes(state.search) || (w.barcode || '').includes(state.search)) &&
+    (!state.search || w.name.toLowerCase().includes(state.search) || w.code.toLowerCase().includes(state.search) || (w.barcode || '').includes(state.search) || (w.rack_number || '').toLowerCase().includes(state.search)) &&
     (state.categoryFilter === 'all' || w.category === state.categoryFilter)
   );
 
@@ -871,12 +872,13 @@ function renderArticoli(showCodesOnly = false) {
         <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(t('navArticoli'))}">
           <table class="data-table">
             <thead>
-              <tr><th>${esc(t('colCode'))}</th><th>Barcode</th><th>${esc(t('colWine'))}</th><th>${esc(t('colProducer'))}</th><th>${esc(t('colVintage'))}</th><th>${esc(t('colCategory'))}</th><th>${esc(t('colStock'))}</th><th>${esc(t('colPrice'))}</th><th>${esc(t('colActions'))}</th></tr>
+              <tr><th>${esc(t('colCode'))}</th><th>Rack #</th><th>Barcode</th><th>${esc(t('colWine'))}</th><th>${esc(t('colProducer'))}</th><th>${esc(t('colVintage'))}</th><th>${esc(t('colCategory'))}</th><th>${esc(t('colStock'))}</th><th>${esc(t('colPrice'))}</th><th>${esc(t('colActions'))}</th></tr>
             </thead>
             <tbody>
               ${rows.map(w => `
                 <tr>
                   <td data-label="${esc(t('colCode'))}"><strong>${esc(w.code)}</strong></td>
+                  <td data-label="Rack #"><span class="pill">${esc(w.rack_number || '-')}</span></td>
                   <td data-label="Barcode">${esc(w.barcode || '-')}</td>
                   <td data-label="${esc(t('colWine'))}"><strong>${esc(w.name)}</strong><br><small style="color:var(--text-muted)">${esc(w.region)} ${w.grape ? '• ' + esc(w.grape) : ''}</small></td>
                   <td data-label="${esc(t('colProducer'))}">${esc(w.producer_name || '-')}</td>
@@ -1177,6 +1179,7 @@ function openWineModal(wine = null) {
     form.name.value = wine.name;
     form.producer_name.value = wine.producer_name || '';
     form.vintage.value = wine.vintage || '';
+    form.rack_number.value = wine.rack_number || '';
     form.category.value = wine.category;
     form.format_ml.value = wine.format_ml;
     form.region.value = wine.region || '';
