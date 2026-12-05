@@ -1,0 +1,1700 @@
+{
+  "company_settings": [
+    {
+      "id": 1,
+      "hotel_name": "MIRAMONTI Boutique Hotel",
+      "company_code": "1001",
+      "vat_number": "IT00000000000",
+      "address": "Hafling / Avelengo, Alto Adige, Italia",
+      "currency": "EUR"
+    }
+  ],
+  "warehouses": [
+    {
+      "id": 1,
+      "code": "CANTINA",
+      "name": "cantina",
+      "location": "Piano -1",
+      "notes": "Cantina principale hotel"
+    },
+    {
+      "id": 2,
+      "code": "BAR",
+      "name": "bar",
+      "location": "Hall / Lounge",
+      "notes": "Frigo bar e mescita"
+    },
+    {
+      "id": 3,
+      "code": "SALA",
+      "name": "ristorante",
+      "location": "Sala Ristorante",
+      "notes": "Frigo servizio sala"
+    }
+  ],
+  "producers": [
+    {
+      "id": 1,
+      "name": "Marchesi Antinori",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 3,
+      "name": "Gaja",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 4,
+      "name": "Elena Walch",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 5,
+      "name": "Dom Pérignon",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 6,
+      "name": "x",
+      "region": "",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 7,
+      "name": "Avignonesi - Capannelle",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 8,
+      "name": "Baglio di Pianetto",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 9,
+      "name": "Baron Longo",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 10,
+      "name": "Barraco",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 11,
+      "name": "Bellaria",
+      "region": "Campania",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 12,
+      "name": "Bellavista",
+      "region": "Lombardia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 13,
+      "name": "Benoit Lahaye",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 14,
+      "name": "Berlucchi",
+      "region": "Lombardia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 15,
+      "name": "Bernhard Ott",
+      "region": "Wagram",
+      "country": "Austria",
+      "notes": ""
+    },
+    {
+      "id": 16,
+      "name": "Bertani",
+      "region": "Veneto",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 17,
+      "name": "Boffalora",
+      "region": "Lombardia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 18,
+      "name": "Bollinger",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 19,
+      "name": "Borgogno - Rivata",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 20,
+      "name": "Brancaia",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 21,
+      "name": "Bressan",
+      "region": "Friuli Venezia Giulia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 22,
+      "name": "Brunnenhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 23,
+      "name": "Cecchi",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 24,
+      "name": "Centopassi",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 25,
+      "name": "Cerbaiona",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 26,
+      "name": "Ceretto",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 27,
+      "name": "Cesconi",
+      "region": "Trentino",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 28,
+      "name": "Chioccioli",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 29,
+      "name": "Colterenzio",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 30,
+      "name": "Copenhagen Sparkling Tea",
+      "region": "Hovedstaden",
+      "country": "Danimarca",
+      "notes": ""
+    },
+    {
+      "id": 31,
+      "name": "Corte Pavone",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 32,
+      "name": "Cos",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 33,
+      "name": "Costa di Bussia - Tenuta Arnulfo",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 34,
+      "name": "Daniele Piccinin",
+      "region": "Veneto",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 35,
+      "name": "Davino Meroi",
+      "region": "Friuli Venezia Giulia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 36,
+      "name": "Denis Père & Fils",
+      "region": "Borgogna",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 37,
+      "name": "Dipoli",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 38,
+      "name": "Dolomytos Sacker",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 39,
+      "name": "Giuseppe Roagna",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 40,
+      "name": "Gottardi",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 41,
+      "name": "Graci",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 42,
+      "name": "Grawü",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 43,
+      "name": "Guado al Tasso - Antinori",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 44,
+      "name": "Gump Hof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 45,
+      "name": "Guy Amiot et Fils",
+      "region": "Borgogna",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 46,
+      "name": "Hartmann Donà",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 47,
+      "name": "Henri Boillot",
+      "region": "Borgogna",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 48,
+      "name": "Henri Bourgeois",
+      "region": "Loira",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 49,
+      "name": "Hochegg",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 50,
+      "name": "Ignaz Niedrist",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 51,
+      "name": "Il Colombaio di Santa Chiara",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 52,
+      "name": "Il Marroneto",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 53,
+      "name": "In der Eben",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 54,
+      "name": "Innerleiterhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 55,
+      "name": "J. Hofstätter",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 56,
+      "name": "Jacquesson",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 57,
+      "name": "Jean-Claude Mouzon",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 58,
+      "name": "Jermann",
+      "region": "Friuli Venezia Giulia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 59,
+      "name": "Kellerei Girlan",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 60,
+      "name": "Kellerei Meran",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 61,
+      "name": "Kellerei Sankt Pauls",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 62,
+      "name": "Köfererhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 63,
+      "name": "Kornell",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 64,
+      "name": "Kränzelhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 65,
+      "name": "Krug",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 66,
+      "name": "Kuenhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 67,
+      "name": "La Meridiana",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 68,
+      "name": "La Palazzetta",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 69,
+      "name": "Laporte Sancerre",
+      "region": "Loira",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 70,
+      "name": "Larmandier-Bernier",
+      "region": "Champagne",
+      "country": "Francia",
+      "notes": ""
+    },
+    {
+      "id": 71,
+      "name": "Le Due Terre",
+      "region": "Friuli Venezia Giulia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 72,
+      "name": "Le Macchiole",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 73,
+      "name": "Le Vigne di Silvia",
+      "region": "Veneto",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 77,
+      "name": "Arunda",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 78,
+      "name": "Majolini",
+      "region": "Lombardia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 80,
+      "name": "Casa Cecchin",
+      "region": "Veneto",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 81,
+      "name": "Rohregger",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 82,
+      "name": "Pratenberg",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 83,
+      "name": "Romen",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 84,
+      "name": "Calvenschlössl",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 85,
+      "name": "Ornellaia",
+      "region": "Toscana",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 86,
+      "name": "Tiefenbrunner",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 87,
+      "name": "Seppi",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 88,
+      "name": "Morandell",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 89,
+      "name": "Vietti",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 91,
+      "name": "Maurlocher",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 94,
+      "name": "Stroblhof",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 95,
+      "name": "Marchesi di Barolo",
+      "region": "Piemonte",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 96,
+      "name": "Carole Bouquet",
+      "region": "Sicilia",
+      "country": "Italia",
+      "notes": ""
+    },
+    {
+      "id": 97,
+      "name": "Vinuti",
+      "region": "Alto Adige",
+      "country": "Italia",
+      "notes": ""
+    }
+  ],
+  "allergens": [
+    {
+      "id": 1,
+      "code": "SO2",
+      "name_it": "Solfiti",
+      "name_en": "Sulfites"
+    },
+    {
+      "id": 2,
+      "code": "EGG",
+      "name_it": "Uova e derivati (chiarifica)",
+      "name_en": "Egg derivatives"
+    },
+    {
+      "id": 3,
+      "code": "MILK",
+      "name_it": "Latte e derivati (caseina)",
+      "name_en": "Milk / Casein"
+    },
+    {
+      "id": 4,
+      "code": "FISH",
+      "name_it": "Pesce (colla di pesce)",
+      "name_en": "Fish isinglass"
+    }
+  ],
+  "wines": [
+    {
+      "id": 1,
+      "code": "VIN-001",
+      "barcode": "8001234500011",
+      "name": "Tignanello IGT",
+      "producer_id": 1,
+      "vintage": "2020",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Toscana",
+      "grape": "Sangiovese, Cabernet",
+      "cost_price": 78,
+      "sell_price": 165,
+      "glass_price": 28,
+      "allergens": "Solfiti",
+      "min_stock": 6,
+      "active_on_list": 1,
+      "notes": "",
+      "alcohol": "14.0%",
+      "tasting_notes": "Note intense di ciliegia matura, prugna, tabacco dolce e spezie balsamiche. Tannini setosi e finale lungo ed elegante.",
+      "pairings": "Bistecca alla fiorentina, selvaggina, formaggi stagionati",
+      "image_url": ""
+    },
+    {
+      "id": 2,
+      "code": "VIN-002",
+      "barcode": "8001234500028",
+      "name": "Franciacorta Cuvée Prestige",
+      "producer_id": null,
+      "vintage": "NV",
+      "category": "Bollicine",
+      "format_ml": 750,
+      "region": "Lombardia",
+      "grape": "Chardonnay, Pinot Nero",
+      "cost_price": 24,
+      "sell_price": 58,
+      "glass_price": 12,
+      "allergens": "Solfiti",
+      "min_stock": 12,
+      "active_on_list": 1,
+      "notes": "",
+      "alcohol": "12.5%",
+      "tasting_notes": "Perlage finissimo e persistente. Profumi di crosta di pane, agrumi freschi, pesca bianca e mandorla tostata.",
+      "pairings": "Aperitivo, crudi di mare, risotti delicati",
+      "image_url": ""
+    },
+    {
+      "id": 3,
+      "code": "VIN-003",
+      "barcode": "8001234500035",
+      "name": "Barbaresco DOCG",
+      "producer_id": 3,
+      "vintage": "2019",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Piemonte",
+      "grape": "Nebbiolo",
+      "cost_price": 145,
+      "sell_price": 88,
+      "glass_price": 0,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "",
+      "alcohol": "14.0%",
+      "tasting_notes": "Complesso e aristocratico: rosa appassita, lampone, liquirizia e tartufo. Struttura profonda e grande longevità.",
+      "pairings": "Brasato, tartufo bianco d'Alba, carni rosse importanti",
+      "image_url": ""
+    },
+    {
+      "id": 4,
+      "code": "VIN-004",
+      "barcode": "8001234500042",
+      "name": "Beyond the Clouds",
+      "producer_id": 4,
+      "vintage": "2021",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Chardonnay, Cuvée",
+      "cost_price": 38,
+      "sell_price": 85,
+      "glass_price": 16,
+      "allergens": "Solfiti",
+      "min_stock": 6,
+      "active_on_list": 1,
+      "notes": "",
+      "alcohol": "13.5%",
+      "tasting_notes": "Chardonnay di montagna avvolgente: ananas, fiori bianchi, vaniglia delicata e vibrante mineralità alpina.",
+      "pairings": "Pesce al forno, crostacei, primi piatti al tartufo",
+      "image_url": ""
+    },
+    {
+      "id": 5,
+      "code": "VIN-005",
+      "barcode": "3185370720011",
+      "name": "Dom Pérignon Vintage",
+      "producer_id": 5,
+      "vintage": "2013",
+      "category": "Bollicine",
+      "format_ml": 750,
+      "region": "Champagne",
+      "grape": "Chardonnay, Pinot Noir",
+      "cost_price": 165,
+      "sell_price": 360,
+      "glass_price": 0,
+      "allergens": "Solfiti",
+      "min_stock": 4,
+      "active_on_list": 1,
+      "notes": "",
+      "alcohol": "12.5%",
+      "tasting_notes": "Iconico Champagne millesimato: agrumi canditi, brioche calda, menta piperita e lunga scia salina e minerale.",
+      "pairings": "Ostriche, caviale, aragosta, alta gastronomia",
+      "image_url": ""
+    },
+    {
+      "id": 6,
+      "code": "MIR-001",
+      "barcode": "",
+      "name": "Special Cuvée Brut",
+      "producer_id": 18,
+      "vintage": "s.a.",
+      "category": "Champagne",
+      "format_ml": 750,
+      "region": "Champagne",
+      "grape": "Pinot nero (60%), Chardonnay (25%), Meunier (15%)",
+      "cost_price": 48,
+      "sell_price": 120,
+      "glass_price": 21,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "12.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 7,
+      "code": "MIR-002",
+      "barcode": "",
+      "name": "Valdobbiadene Rive di Guia Aldaina al Mas",
+      "producer_id": null,
+      "vintage": "s.a.",
+      "category": "Spumanti",
+      "format_ml": 750,
+      "region": "Veneto",
+      "grape": "Glera (90%), Bianchetta Trevigiana (5%), Perera (5%)",
+      "cost_price": 16,
+      "sell_price": 52,
+      "glass_price": 10,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "11.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 8,
+      "code": "MIR-003",
+      "barcode": "",
+      "name": "Sparkling Tea Lysegrøn Alcohol Free",
+      "producer_id": 30,
+      "vintage": "s.a.",
+      "category": "Spumanti",
+      "format_ml": 750,
+      "region": "Hovedstaden",
+      "grape": "Organic Green Tea, White Tea, Lemongrass (0.0%)",
+      "cost_price": 18,
+      "sell_price": 55,
+      "glass_price": 11,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "BIO • 120 ml al calice",
+      "alcohol": "0.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 9,
+      "code": "MIR-004",
+      "barcode": "",
+      "name": "Excelsior Rosé Brut",
+      "producer_id": 77,
+      "vintage": "s.a.",
+      "category": "Spumanti",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero (100%)",
+      "cost_price": 28,
+      "sell_price": 78,
+      "glass_price": 15,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "12.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 10,
+      "code": "MIR-005",
+      "barcode": "",
+      "name": "Franciacorta Aligi Sassu Pas dosé",
+      "producer_id": 78,
+      "vintage": "2021",
+      "category": "Spumanti",
+      "format_ml": 750,
+      "region": "Lombardia",
+      "grape": "Chardonnay (100%)",
+      "cost_price": 27,
+      "sell_price": 78,
+      "glass_price": 15,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "BIO • 120 ml al calice",
+      "alcohol": "12.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 11,
+      "code": "MIR-006",
+      "barcode": "",
+      "name": "Praeclarus Blanc de Blancs Pas dosé",
+      "producer_id": 61,
+      "vintage": "2021",
+      "category": "Spumanti",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Chardonnay (100%)",
+      "cost_price": 28,
+      "sell_price": 78,
+      "glass_price": 15,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "12.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 12,
+      "code": "MIR-007",
+      "barcode": "",
+      "name": "Durella Pietralava",
+      "producer_id": 80,
+      "vintage": "2024",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Veneto",
+      "grape": "Durella (100%)",
+      "cost_price": 14,
+      "sell_price": 46,
+      "glass_price": 9,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "12.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 13,
+      "code": "MIR-008",
+      "barcode": "",
+      "name": "Pinot bianco Vom Berg",
+      "producer_id": 81,
+      "vintage": "2023",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot bianco (100%)",
+      "cost_price": 22,
+      "sell_price": 66,
+      "glass_price": 13,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "BIO • 120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 14,
+      "code": "MIR-009",
+      "barcode": "",
+      "name": "Chardonnay Riserva Solis",
+      "producer_id": 82,
+      "vintage": "2023",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Chardonnay (100%)",
+      "cost_price": 25,
+      "sell_price": 72,
+      "glass_price": 14,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 15,
+      "code": "MIR-010",
+      "barcode": "",
+      "name": "Sauvignon Luma",
+      "producer_id": 83,
+      "vintage": "2024",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Sauvignon (100%)",
+      "cost_price": 24,
+      "sell_price": 72,
+      "glass_price": 14,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 16,
+      "code": "MIR-011",
+      "barcode": "",
+      "name": "Lootscher",
+      "producer_id": 84,
+      "vintage": "2025",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Solaris, Muscaris",
+      "cost_price": 26,
+      "sell_price": 78,
+      "glass_price": 15,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "BIO • 120 ml al calice",
+      "alcohol": "13.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 17,
+      "code": "MIR-012",
+      "barcode": "",
+      "name": "Poggio alle Gazze dell'Ornellaia",
+      "producer_id": 85,
+      "vintage": "2024",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Toscana",
+      "grape": "Sauvignon (68%), Vermentino (13%), Viognier (12%), Verdicchio (7%)",
+      "cost_price": 44,
+      "sell_price": 110,
+      "glass_price": 20,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 18,
+      "code": "MIR-013",
+      "barcode": "",
+      "name": "Chardonnay Riserva Vigna Au",
+      "producer_id": 86,
+      "vintage": "2020",
+      "category": "Bianco",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Chardonnay (100%)",
+      "cost_price": 54,
+      "sell_price": 130,
+      "glass_price": 24,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "14.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 19,
+      "code": "MIR-014",
+      "barcode": "",
+      "name": "Blauburgunder Rosé Rosèppi",
+      "producer_id": 87,
+      "vintage": "2024",
+      "category": "Rosato",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero (100%)",
+      "cost_price": 18,
+      "sell_price": 56,
+      "glass_price": 11,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "BIO • 120 ml al calice",
+      "alcohol": "13.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 20,
+      "code": "MIR-015",
+      "barcode": "",
+      "name": "Lago di Caldaro Classico Delia",
+      "producer_id": 88,
+      "vintage": "2025",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Schiava Grossa, Schiava Gentile, Schiava Grigia",
+      "cost_price": 14,
+      "sell_price": 46,
+      "glass_price": 9,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "12.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 21,
+      "code": "MIR-016",
+      "barcode": "",
+      "name": "Langhe Nebbiolo Perbacco",
+      "producer_id": 89,
+      "vintage": "2023",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Piemonte",
+      "grape": "Nebbiolo (100%)",
+      "cost_price": 21,
+      "sell_price": 62,
+      "glass_price": 12,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "14.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 22,
+      "code": "MIR-017",
+      "barcode": "",
+      "name": "Merlot Riserva Staffes",
+      "producer_id": 63,
+      "vintage": "2023",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Merlot (100%)",
+      "cost_price": 24,
+      "sell_price": 68,
+      "glass_price": 13,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "14.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 23,
+      "code": "MIR-018",
+      "barcode": "",
+      "name": "Lagrein St. Anna",
+      "producer_id": 91,
+      "vintage": "2023",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Lagrein (100%)",
+      "cost_price": 23,
+      "sell_price": 68,
+      "glass_price": 13,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 24,
+      "code": "MIR-019",
+      "barcode": "",
+      "name": "Pinot noir Riserva Flora",
+      "producer_id": 59,
+      "vintage": "2023",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero (100%)",
+      "cost_price": 27,
+      "sell_price": 74,
+      "glass_price": 14,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 25,
+      "code": "MIR-020",
+      "barcode": "",
+      "name": "Skythos Rot",
+      "producer_id": 38,
+      "vintage": "2019",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero, Alicante, Petit Verdot, Sangiovese",
+      "cost_price": 38,
+      "sell_price": 96,
+      "glass_price": 18,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "14.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 26,
+      "code": "MIR-021",
+      "barcode": "",
+      "name": "Pinot nero Riserva Sepp Hanni",
+      "producer_id": 94,
+      "vintage": "2019",
+      "category": "Rosso",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero (100%)",
+      "cost_price": 52,
+      "sell_price": 128,
+      "glass_price": 24,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "13.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 27,
+      "code": "MIR-022",
+      "barcode": "",
+      "name": "Barolo Chinato",
+      "producer_id": 95,
+      "vintage": "s.a.",
+      "category": "Dolce",
+      "format_ml": 500,
+      "region": "Piemonte",
+      "grape": "Nebbiolo (100%)",
+      "cost_price": 42,
+      "sell_price": 110,
+      "glass_price": 24,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "60 ml al calice",
+      "alcohol": "16.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 28,
+      "code": "MIR-023",
+      "barcode": "",
+      "name": "Moscato Passito di Pantelleria Sangue d'Oro",
+      "producer_id": 96,
+      "vintage": "2022",
+      "category": "Dolce",
+      "format_ml": 500,
+      "region": "Sicilia",
+      "grape": "Zibibbo (100%)",
+      "cost_price": 44,
+      "sell_price": 115,
+      "glass_price": 24,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "60 ml al calice",
+      "alcohol": "14.5%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 29,
+      "code": "MIR-024",
+      "barcode": "",
+      "name": "Deciso Vino Bianco Dealcolizzato",
+      "producer_id": 97,
+      "vintage": "s.a.",
+      "category": "Analcolici",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Riesling (100%)",
+      "cost_price": 12,
+      "sell_price": 42,
+      "glass_price": 9,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "0.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 30,
+      "code": "MIR-025",
+      "barcode": "",
+      "name": "Allegro",
+      "producer_id": 97,
+      "vintage": "s.a.",
+      "category": "Analcolici",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Riesling (100%)",
+      "cost_price": 12,
+      "sell_price": 42,
+      "glass_price": 9,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "0.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    },
+    {
+      "id": 31,
+      "code": "MIR-026",
+      "barcode": "",
+      "name": "Serio",
+      "producer_id": 97,
+      "vintage": "s.a.",
+      "category": "Analcolici",
+      "format_ml": 750,
+      "region": "Alto Adige",
+      "grape": "Pinot nero (100%)",
+      "cost_price": 14,
+      "sell_price": 48,
+      "glass_price": 11,
+      "allergens": "Solfiti",
+      "min_stock": 3,
+      "active_on_list": 1,
+      "notes": "120 ml al calice",
+      "alcohol": "0.0%",
+      "tasting_notes": "",
+      "pairings": "",
+      "image_url": ""
+    }
+  ],
+  "inventory": [
+    {
+      "warehouse_id": 1,
+      "wine_id": 1,
+      "quantity": 18
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 2,
+      "quantity": 26
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 2,
+      "quantity": 6
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 3,
+      "quantity": 6
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 4,
+      "quantity": 15
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 4,
+      "quantity": 4
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 5,
+      "quantity": 8
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 6,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 6,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 7,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 7,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 8,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 8,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 9,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 9,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 10,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 10,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 11,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 11,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 12,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 12,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 13,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 13,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 14,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 14,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 15,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 15,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 16,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 16,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 17,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 17,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 18,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 18,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 19,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 19,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 20,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 20,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 21,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 21,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 22,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 22,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 23,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 23,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 24,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 24,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 25,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 25,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 26,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 26,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 27,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 27,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 28,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 28,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 29,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 29,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 30,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 30,
+      "quantity": 3
+    },
+    {
+      "warehouse_id": 1,
+      "wine_id": 31,
+      "quantity": 12
+    },
+    {
+      "warehouse_id": 2,
+      "wine_id": 31,
+      "quantity": 3
+    }
+  ],
+  "movements": [],
+  "movement_items": []
+}
