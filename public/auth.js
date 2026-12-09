@@ -1,6 +1,24 @@
 (() => {
-  const SESSION_KEY = 'kevman_staff_session_v1';
-  if (localStorage.getItem(SESSION_KEY)) return;
+  const SESSION_KEY = 'kevman_staff_session_v2';
+  const nameEl = document.getElementById('currentUserName');
+  const pillEl = document.getElementById('userPill');
+
+  const existing = localStorage.getItem(SESSION_KEY);
+  if (existing) {
+    try {
+      const user = JSON.parse(existing);
+      if (nameEl && user?.name) nameEl.textContent = user.name;
+    } catch {}
+    if (pillEl) {
+      pillEl.onclick = () => {
+        if (confirm('Switch user / Logout?')) {
+          localStorage.removeItem(SESSION_KEY);
+          location.reload();
+        }
+      };
+    }
+    return;
+  }
 
   const overlay = document.createElement('div');
   overlay.id = 'kevmanLoginOverlay';
@@ -16,19 +34,19 @@
       <div style="text-align:center;margin-bottom:18px;">
         <div style="display:inline-block;background:#fdf2f4;color:#4B1220;border:1px solid #D4AF37;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:8px;">Hotel Miramonti • Wine Cellar</div>
         <h2 style="margin:0;font-size:22px;color:#4B1220;">Kevman Vino</h2>
-        <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Staff Login to Manage Cellar &amp; Stock</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Staff Login (Kevin / Manjum)</p>
       </div>
       <div id="kvLoginErr" style="display:none;background:#fee2e2;color:#b91c1c;padding:8px 10px;border-radius:6px;font-size:12px;margin-bottom:10px;"></div>
       <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Staff Email</label>
-        <input id="kvEmail" type="email" value="khshifat@gmail.com" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />
+        <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Username or Email</label>
+        <input id="kvEmail" type="text" placeholder="kevin or manjum" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />
       </div>
       <div style="margin-bottom:14px;">
         <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Password</label>
         <input id="kvPass" type="password" placeholder="Enter password" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />
       </div>
       <button id="kvLoginBtn" style="width:100%;padding:11px;border:none;border-radius:8px;background:#4B1220;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Sign In</button>
-      <p style="margin:10px 0 0;font-size:11px;color:#64748b;text-align:center;">Default: khshifat@gmail.com / miramonti2027</p>
+      <p style="margin:10px 0 0;font-size:11px;color:#64748b;text-align:center;">Users: <strong>kevin</strong> (kevin2027) &bull; <strong>manjum</strong> (miramonti2027)</p>
     </div>
   `;
 
@@ -52,6 +70,15 @@
         return;
       }
       localStorage.setItem(SESSION_KEY, JSON.stringify(data.user));
+      if (nameEl && data.user?.name) nameEl.textContent = data.user.name;
+      if (pillEl) {
+        pillEl.onclick = () => {
+          if (confirm('Switch user / Logout?')) {
+            localStorage.removeItem(SESSION_KEY);
+            location.reload();
+          }
+        };
+      }
       overlay.remove();
     } catch {
       errEl.textContent = 'Connection error';
