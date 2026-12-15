@@ -1,10 +1,23 @@
 {
   "name": "kevman-vino",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Full-stack hotel wine cellar management system & trilingual (IT/DE/EN) iPad PWA digital wine list",
+  "author": "Kh Shifat Manjum",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "keywords": [
+    "hospitality",
+    "wine-list",
+    "pwa",
+    "mongodb",
+    "vercel",
+    "sqlite",
+    "nodejs"
+  ],
   "scripts": {
-    "start": "node local_server.mjs"
+    "start": "node local_server.mjs",
+    "check": "node --check local_server.mjs && node --check db.mjs && node --check api/index.js"
   },
   "dependencies": {
     "mongodb": "^6.12.0"
