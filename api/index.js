@@ -139,6 +139,7 @@ async function getBootstrap(db) {
         quantity: i.quantity,
         warehouse_name: whMap[i.warehouse_id],
         code: w.code,
+        rack_number: w.rack_number || '',
         wine_name: w.name,
         vintage: w.vintage,
         category: w.category,
@@ -276,6 +277,7 @@ export default async function handler(req, res) {
         id,
         code,
         barcode: b.barcode || '',
+        rack_number: b.rack_number || '',
         name: b.name,
         producer_id: producerId,
         vintage: b.vintage || '',
@@ -313,6 +315,7 @@ export default async function handler(req, res) {
           $set: {
             code: b.code,
             barcode: b.barcode || '',
+            rack_number: b.rack_number || '',
             name: b.name,
             producer_id: b.producer_id ? Number(b.producer_id) : null,
             vintage: b.vintage || '',
