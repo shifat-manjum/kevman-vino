@@ -1,5 +1,7 @@
 # Kevman Vino 🍷
 
+[![CI](https://github.com/shifat-manjum/kevman-vino/actions/workflows/ci.yml/badge.svg)](https://github.com/shifat-manjum/kevman-vino/actions/workflows/ci.yml)
+
 **Hotel Wine Cellar Management System & iPad Digital Wine List**
 
 Kevman Vino is a lightweight, full-stack hospitality wine management platform built to manage hotel cellars, stock movements, price lists, and guest-facing iPad wine carts—without recurring SaaS licensing fees.
