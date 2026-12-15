@@ -481,13 +481,27 @@ function flash(msg) {
   flash._t = setTimeout(() => { el.hidden = true; }, 4000);
 }
 
-async function loadData() {
-  state.data = await api('/api/bootstrap');
+const ADMIN_CACHE_KEY = 'kevman_admin_cache_v1';
+
+function applyBootstrap(data) {
+  state.data = data;
   if (!state.selectedMovementId && state.data.movements.length) {
     state.selectedMovementId = state.data.movements[0].id;
   }
   updateBadges();
   render();
+}
+
+async function loadData(isInitial = false) {
+  if (isInitial) {
+    try {
+      const cached = localStorage.getItem(ADMIN_CACHE_KEY);
+      if (cached) applyBootstrap(JSON.parse(cached));
+    } catch {}
+  }
+  const fresh = await api('/api/bootstrap');
+  try { localStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(fresh)); } catch {}
+  applyBootstrap(fresh);
 }
 
 function updateBadges() {
@@ -835,11 +849,30 @@ function renderInventario() {
       </div>
     </div>
   `;
-  $('#invSearch').oninput = e => { state.search = e.target.value.toLowerCase(); render(); $('#invSearch')?.focus(); };
+  let invSearchTimer;
+  $('#invSearch').oninput = e => {
+    const val = e.target.value.toLowerCase();
+    clearTimeout(invSearchTimer);
+    invSearchTimer = setTimeout(() => { state.search = val; render(); const el = $('#invSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 120);
+  };
   for (const b of $$('.adj-btn')) {
     b.onclick = async () => {
-      await api('/api/inventory/adjust', { method: 'POST', body: JSON.stringify({ warehouse_id: Number(b.dataset.wh), wine_id: Number(b.dataset.w), delta: Number(b.dataset.d) }) });
-      await loadData();
+      const whId = Number(b.dataset.wh);
+      const wineId = Number(b.dataset.w);
+      const delta = Number(b.dataset.d);
+      // Optimistic UI update for instant cellar tapping
+      const row = state.data.inventory.find(x => x.warehouse_id === whId && x.wine_id === wineId);
+      if (row) row.quantity = Math.max(0, Number(row.quantity) + delta);
+      const wine = state.data.wines.find(x => x.id === wineId);
+      if (wine) wine.total_stock = Math.max(0, Number(wine.total_stock) + delta);
+      updateBadges();
+      render();
+      try {
+        await api('/api/inventory/adjust', { method: 'POST', body: JSON.stringify({ warehouse_id: whId, wine_id: wineId, delta }) });
+        localStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify(state.data));
+      } catch {
+        await loadData();
+      }
     };
   }
 }
@@ -1251,4 +1284,4 @@ $('#quickPourBtn').onclick = async () => {
   await loadData();
 };
 
-loadData();
+loadData(true);

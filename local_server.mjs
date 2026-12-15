@@ -124,6 +124,15 @@ const server = http.createServer(async (req, res) => {
         return json(res, 200, getBootstrap());
       }
 
+      if (req.method === 'GET' && pathname === '/api/ipad-menu') {
+        const b = getBootstrap();
+        return json(res, 200, {
+          company: b.company,
+          producers: b.producers,
+          wines: b.wines.filter(w => w.active_on_list && Number(w.total_stock) > 0),
+        });
+      }
+
       if (req.method === 'PUT' && pathname === '/api/company') {
         const b = await readBody(req);
         db.prepare('UPDATE company_settings SET hotel_name=?, company_code=?, vat_number=?, address=?, currency=? WHERE id=1')

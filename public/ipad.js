@@ -224,7 +224,7 @@ function toggleFav(wineId) {
 function openWineDetail(w) {
   if (!w) return;
   const isFav = state.favorites.some(f => f.id === w.id);
-  $('#detailPhoto').innerHTML = w.image_url ? `<img src="${esc(w.image_url)}" alt="${esc(w.name)}" />` : bottleSvg(w);
+  $('#detailPhoto').innerHTML = w.image_url ? `<img src="${esc(w.image_url)}" alt="${esc(w.name)}" loading="lazy" decoding="async" />` : bottleSvg(w);
   $('#detailContent').innerHTML = `
     <button type="button" class="close-x" id="closeDetailBtn" aria-label="Close">×</button>
     <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--burgundy);font-weight:700;">${esc(w.category)} · ${esc(w.region || '')}</div>
@@ -383,11 +383,30 @@ function render() {
   }
 }
 
-async function init() {
-  const data = await fetch('/api/bootstrap').then(r => r.json());
-  state.wines = (data.wines || []).filter(w => w.active_on_list && Number(w.total_stock) > 0);
+const IPAD_CACHE_KEY = 'kevman_ipad_cache_v1';
+
+function applyMenuData(data) {
+  state.wines = (data.wines || []).filter(w => w.active_on_list !== 0 && Number(w.total_stock) > 0);
   state.producers = (data.producers || []).sort((a, b) => a.name.localeCompare(b.name));
   render();
+}
+
+async function init() {
+  // 1. Instant render from local cache (0ms wait on iPad)
+  try {
+    const cached = localStorage.getItem(IPAD_CACHE_KEY);
+    if (cached) applyMenuData(JSON.parse(cached));
+  } catch {}
+
+  // 2. Fetch lightweight /api/ipad-menu in background and refresh if changed
+  try {
+    const data = await fetch('/api/ipad-menu').then(r => r.json());
+    const raw = JSON.stringify(data);
+    if (raw !== localStorage.getItem(IPAD_CACHE_KEY)) {
+      try { localStorage.setItem(IPAD_CACHE_KEY, raw); } catch {}
+      applyMenuData(data);
+    }
+  } catch {}
 }
 
 $('#coverScreen').onclick = () => $('#coverScreen').classList.add('hidden');
@@ -401,7 +420,12 @@ $('#searchToggleBtn').onclick = () => {
   d.hidden = !d.hidden;
   if (!d.hidden) $('#ipadSearch').focus();
 };
-$('#ipadSearch').oninput = e => { state.search = e.target.value; render(); };
+let searchTimer;
+$('#ipadSearch').oninput = e => {
+  const val = e.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.search = val; render(); }, 100);
+};
 
 for (const b of document.querySelectorAll('.lang-link')) {
   b.onclick = () => {

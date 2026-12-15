@@ -6,6 +6,20 @@
       "includeFiles": "seed.json"
     }
   },
+  "headers": [
+    {
+      "source": "/(styles\\.css|app\\.js|auth\\.js|ipad\\.js|icon\\.svg|manifest\\.json)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/ipad", "destination": "/ipad.html" },

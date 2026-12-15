@@ -6,22 +6,52 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_NAME = process.env.MONGODB_DB || 'kevman_vino';
 
-let cachedClient = null;
+let cachedClientPromise = null;
 let seeded = false;
+let indexed = false;
+let bootstrapCache = { data: null, ts: 0 };
+let ipadCache = { data: null, ts: 0 };
+const CACHE_TTL_MS = 30_000;
+
+function invalidateCaches() {
+  bootstrapCache = { data: null, ts: 0 };
+  ipadCache = { data: null, ts: 0 };
+}
 
 async function getDb() {
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     throw new Error('MONGODB_URI environment variable is not set in Vercel.');
   }
-  if (!cachedClient) {
-    cachedClient = new MongoClient(uri);
-    await cachedClient.connect();
+  if (!cachedClientPromise) {
+    const client = new MongoClient(uri, {
+      maxPoolSize: 10,
+      minPoolSize: 1,
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+    });
+    cachedClientPromise = client.connect().catch(err => {
+      cachedClientPromise = null;
+      throw err;
+    });
   }
-  const db = cachedClient.db(DB_NAME);
+  const client = await cachedClientPromise;
+  const db = client.db(DB_NAME);
   if (!seeded) {
     await ensureSeeded(db);
     seeded = true;
+  }
+  if (!indexed) {
+    indexed = true;
+    Promise.all([
+      db.collection('wines').createIndex({ id: 1 }),
+      db.collection('wines').createIndex({ code: 1 }),
+      db.collection('producers').createIndex({ id: 1 }),
+      db.collection('inventory').createIndex({ warehouse_id: 1, wine_id: 1 }),
+      db.collection('movements').createIndex({ id: 1 }),
+      db.collection('movements').createIndex({ number: -1 }),
+      db.collection('movement_items').createIndex({ movement_id: 1, line_no: 1 }),
+    ]).catch(() => {});
   }
   return db;
 }
@@ -122,22 +152,28 @@ async function applyMovementStock(db, movementId, direction = 1) {
   if (!mv) throw new Error('Movement not found');
   const items = await db.collection('movement_items').find({ movement_id: movementId }).toArray();
   const sign = (isOutboundCausale(mv.causale) ? -1 : 1) * direction;
-  for (const item of items) {
-    if (!item.wine_id) continue;
-    await adjustInventory(db, mv.warehouse_id, item.wine_id, Number(item.quantity) * sign);
-  }
+  await Promise.all(
+    items
+      .filter(item => item.wine_id)
+      .map(item => adjustInventory(db, mv.warehouse_id, item.wine_id, Number(item.quantity) * sign))
+  );
 }
 
 async function getBootstrap(db) {
+  const now = Date.now();
+  if (bootstrapCache.data && now - bootstrapCache.ts < CACHE_TTL_MS) {
+    return bootstrapCache.data;
+  }
+  const noId = { projection: { _id: 0 } };
   const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems] = await Promise.all([
-    db.collection('company_settings').findOne({ id: 1 }),
-    db.collection('warehouses').find({}).sort({ id: 1 }).toArray(),
-    db.collection('producers').find({}).sort({ name: 1 }).toArray(),
-    db.collection('allergens').find({}).sort({ id: 1 }).toArray(),
-    db.collection('wines').find({}).sort({ name: 1 }).toArray(),
-    db.collection('inventory').find({}).toArray(),
-    db.collection('movements').find({}).sort({ number: -1, id: -1 }).toArray(),
-    db.collection('movement_items').find({}).sort({ movement_id: 1, line_no: 1 }).toArray(),
+    db.collection('company_settings').findOne({ id: 1 }, noId),
+    db.collection('warehouses').find({}, noId).sort({ id: 1 }).toArray(),
+    db.collection('producers').find({}, noId).sort({ name: 1 }).toArray(),
+    db.collection('allergens').find({}, noId).sort({ id: 1 }).toArray(),
+    db.collection('wines').find({}, noId).sort({ name: 1 }).toArray(),
+    db.collection('inventory').find({}, noId).toArray(),
+    db.collection('movements').find({}, noId).sort({ number: -1, id: -1 }).toArray(),
+    db.collection('movement_items').find({}, noId).sort({ movement_id: 1, line_no: 1 }).toArray(),
   ]);
 
   const prodMap = Object.fromEntries(producers.map(p => [p.id, p.name]));
@@ -191,7 +227,53 @@ async function getBootstrap(db) {
     };
   });
 
-  return { company, warehouses, producers, allergens, wines, inventory, movements };
+  const result = { company, warehouses, producers, allergens, wines, inventory, movements };
+  bootstrapCache = { data: result, ts: Date.now() };
+  return result;
+}
+
+async function getIpadMenu(db) {
+  const now = Date.now();
+  if (ipadCache.data && now - ipadCache.ts < CACHE_TTL_MS) {
+    return ipadCache.data;
+  }
+  const noId = { projection: { _id: 0 } };
+  const [company, producers, winesRaw, invRaw] = await Promise.all([
+    db.collection('company_settings').findOne({ id: 1 }, { projection: { _id: 0, hotel_name: 1 } }),
+    db.collection('producers').find({}, { projection: { _id: 0, id: 1, name: 1, region: 1, country: 1 } }).sort({ name: 1 }).toArray(),
+    db.collection('wines').find({ active_on_list: { $ne: 0 } }, noId).sort({ name: 1 }).toArray(),
+    db.collection('inventory').find({}, { projection: { _id: 0, wine_id: 1, quantity: 1 } }).toArray(),
+  ]);
+  const prodMap = Object.fromEntries(producers.map(p => [p.id, p.name]));
+  const stockByWine = {};
+  for (const inv of invRaw) {
+    stockByWine[inv.wine_id] = (stockByWine[inv.wine_id] || 0) + Number(inv.quantity || 0);
+  }
+  const wines = winesRaw
+    .map(w => ({
+      id: w.id,
+      name: w.name,
+      vintage: w.vintage,
+      category: w.category,
+      format_ml: w.format_ml,
+      region: w.region,
+      grape: w.grape,
+      alcohol: w.alcohol,
+      tasting_notes: w.tasting_notes,
+      pairings: w.pairings,
+      image_url: w.image_url,
+      sell_price: w.sell_price,
+      glass_price: w.glass_price,
+      allergens: w.allergens,
+      notes: w.notes,
+      active_on_list: w.active_on_list,
+      producer_name: prodMap[w.producer_id] || null,
+      total_stock: stockByWine[w.id] || 0,
+    }))
+    .filter(w => w.total_stock > 0);
+  const result = { company: company || { hotel_name: 'MIRAMONTI Boutique Hotel' }, producers, wines };
+  ipadCache = { data: result, ts: Date.now() };
+  return result;
 }
 
 export default async function handler(req, res) {
@@ -226,8 +308,17 @@ export default async function handler(req, res) {
     const db = await getDb();
 
     if (method === 'GET' && pathname === '/api/bootstrap') {
+      res.setHeader('Cache-Control', 'private, max-age=5, stale-while-revalidate=30');
       return res.status(200).json(await getBootstrap(db));
     }
+
+    if (method === 'GET' && pathname === '/api/ipad-menu') {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=120');
+      return res.status(200).json(await getIpadMenu(db));
+    }
+
+    // Any mutating request invalidates the warm lambda read cache
+    if (method !== 'GET') invalidateCaches();
 
     if (method === 'PUT' && pathname === '/api/company') {
       await db.collection('company_settings').updateOne(
