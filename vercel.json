@@ -1,8 +1,12 @@
 {
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "seed.json"
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/ipad", "destination": "/ipad.html" },
-    { "source": "/carta", "destination": "/ipad.html" },
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/carta", "destination": "/ipad.html" }
   ]
 }
