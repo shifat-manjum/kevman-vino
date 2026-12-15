@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kevman Vino" />
+  <meta name="theme-color" content="#6B1D2F" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>MIRAMONTI — Carta dei Vini | Kevman Vino</title>
+  <style>
+    :root {
+      --burgundy: #6B1D2F;
+      --burgundy-dark: #4A1120;
+      --gold: #C9A227;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #2B2829;
+      --muted: #767072;
+      --line: #DCD8D3;
+      --bio: #5E9E43;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Splash Cover Screen */
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #FAF9F6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    .cover-screen.hidden { opacity: 0; pointer-events: none; }
+    .cover-cta {
+      position: absolute;
+      bottom: 64px;
+      font-size: 16px;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    /* Top Minimal Header (MIRAMONTI style) */
+    .ipad-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 249, 246, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-row {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: grid;
+      grid-template-columns: 72px 1fr 110px;
+      align-items: center;
+    }
+    .nav-icon-btn {
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 22px;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-center {
+      text-align: center;
+      cursor: pointer;
+    }
+    .topbar-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+    .heart-badge {
+      position: relative;
+      font-size: 20px;
+    }
+    .heart-count {
+      position: absolute;
+      top: -2px;
+      right: -4px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+    .section-bar {
+      text-align: center;
+      padding: 9px 16px;
+      border-top: 1px solid var(--line);
+      font-size: 16px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+    .search-drawer {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+    }
+    .search-drawer input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    /* Main Content Container */
+    .ipad-main {
+      flex: 1;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 24px 80px;
+    }
+
+    /* Clean List Menu (Carta dei vini / Tipologia / Zona / Produttore) */
+    .menu-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+    }
+    .menu-list li {
+      border-bottom: 1px solid #ECE8E3;
+    }
+    .menu-list button {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      text-align: left;
+      padding: 16px 8px;
+      font-size: 21px;
+      font-weight: 300;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .menu-list button:hover {
+      color: var(--burgundy);
+      padding-left: 14px;
+      transition: padding-left 0.12s ease;
+    }
+    .menu-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    /* Section Header inside Wine Lists (CHAMPAGNE, SPUMANTI, VINI BIANCHI...) */
+    .group-heading {
+      margin: 26px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--ink);
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--burgundy);
+    }
+
+    /* Wine Row (mirrors MIRAMONTI EnoWeb iPad row) */
+    .wine-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 14px 6px;
+      border-bottom: 1px solid #ECE8E3;
+      cursor: pointer;
+    }
+    .wine-row:hover {
+      background: rgba(107, 29, 47, 0.035);
+    }
+    .wine-row-left { flex: 1; }
+    .wine-row-title {
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .glass-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .bio-badge {
+      display: inline-block;
+      background: var(--bio);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.4px;
+    }
+    .wine-row-meta {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 3px;
+      padding-left: 17px;
+    }
+    .wine-row-grape {
+      font-size: 13px;
+      color: #8F898B;
+      font-style: italic;
+      margin-top: 2px;
+      padding-left: 17px;
+    }
+    .wine-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .fav-btn {
+      background: transparent;
+      border: 0;
+      font-size: 20px;
+      cursor: pointer;
+      color: #CFCAC5;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .fav-btn.active { color: var(--burgundy); }
+    .row-price {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    /* Dark Bottom Bar (Kevman Vino + Languages) */
+    .ipad-footer {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      z-index: 35;
+      background: #1B181A;
+      color: #fff;
+      padding: 10px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px solid var(--burgundy);
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+    .footer-brand span { color: var(--gold); font-weight: 300; }
+    .footer-langs {
+      display: flex;
+      gap: 14px;
+    }
+    .lang-link {
+      background: transparent;
+      border: 0;
+      color: #A8A0A4;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .lang-link.active {
+      color: #fff;
+      background: var(--burgundy);
+    }
+
+    /* Native Dialog: Luxury Wine Detail Modal */
+    dialog {
+      border: 0;
+      border-radius: 14px;
+      padding: 0;
+      width: min(820px, 94vw);
+      max-height: 88vh;
+      overflow: auto;
+      background: #fff;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(20, 12, 16, 0.68);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+    .detail-photo {
+      background: #F4F0EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+    .detail-photo img { max-width: 100%; max-height: 360px; object-fit: contain; }
+    .detail-content { padding: 26px 30px; position: relative; }
+    .close-x {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 14px 0;
+    }
+    .spec-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+    .spec-val { font-size: 14.5px; font-weight: 500; margin-top: 2px; }
+    .price-cards { display: flex; gap: 12px; margin: 16px 0; }
+    .p-card {
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+    .p-card.main { border-color: var(--burgundy); background: #FCF7F8; }
+    .p-card strong { display: block; font-size: 22px; color: var(--burgundy); margin-top: 2px; }
+    .cta-btn {
+      width: 100%;
+      padding: 13px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--burgundy);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cover Screen -->
+  <div class="cover-screen" id="coverScreen">
+    <svg viewBox="0 0 360 70" width="300" aria-label="MIRAMONTI">
+      <text x="180" y="46" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="300" letter-spacing="8" fill="#2B2829">MIRA<tspan fill="#6B1D2F" font-weight="400">/\</tspan>ONTI</text>
+    </svg>
+    <div style="margin-top:8px;font-size:12px;letter-spacing:3px;color:#8F898B;text-transform:uppercase;">BOUTIQUE HOTEL • ALTO ADIGE</div>
+    <div class="cover-cta" id="coverCta">Fare clic per iniziare</div>
+  </div>
+
+  <!-- Top Minimal Header -->
+  <header class="ipad-topbar">
+    <div class="topbar-row">
+      <div>
+        <button type="button" class="nav-icon-btn" id="backBtn" aria-label="Back">‹</button>
+      </div>
+      <div class="brand-center" id="brandHome">
+        <svg viewBox="0 0 300 44" width="210" aria-label="MIRAMONTI">
+          <text x="150" y="30" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="300" letter-spacing="6" fill="#2B2829">MIRA<tspan fill="#6B1D2F" font-weight="400">/\</tspan>ONTI</text>
+        </svg>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="nav-icon-btn heart-badge" id="openFavBtn" aria-label="Favorites">
+          ♥<span class="heart-count" id="favCount">0</span>
+        </button>
+        <button type="button" class="nav-icon-btn" id="searchToggleBtn" aria-label="Search">🔍</button>
+      </div>
+    </div>
+    <div class="search-drawer" id="searchDrawer" hidden>
+      <input type="search" id="ipadSearch" placeholder="Cerca vino, produttore, vitigno, regione..." />
+    </div>
+    <div class="section-bar" id="sectionTitle">Carta dei vini</div>
+  </header>
+
+  <main class="ipad-main" id="ipadMain"></main>
+
+  <!-- Dark Bottom Bar -->
+  <footer class="ipad-footer">
+    <div class="footer-brand">
+      <strong>kevman</strong><span>vino</span>
+    </div>
+    <div class="footer-langs">
+      <button type="button" class="lang-link" data-lang="it">IT</button>
+      <button type="button" class="lang-link" data-lang="de">DE</button>
+      <button type="button" class="lang-link" data-lang="en">EN</button>
+    </div>
+  </footer>
+
+  <!-- Wine Detail Modal -->
+  <dialog id="wineDetailDialog" aria-labelledby="detailName" closedby="any">
+    <div class="detail-layout">
+      <div class="detail-photo" id="detailPhoto"></div>
+      <div class="detail-content" id="detailContent"></div>
+    </div>
+  </dialog>
+
+  <!-- Favorites / Table Selection Modal -->
+  <dialog id="favDialog" aria-labelledby="favTitle" closedby="any">
+    <div style="padding:24px 28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;">
+        <h2 id="favTitle" style="margin:0;color:var(--burgundy);font-weight:500;">La tua Selezione</h2>
+        <button type="button" class="close-x" style="position:static;" id="closeFavBtn">×</button>
+      </div>
+      <div id="favList" style="margin:14px 0;"></div>
+      <p id="favHint" style="font-size:13px;color:var(--muted);margin:0;"></p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/ipad.js"></script>
+</body>
+</html>

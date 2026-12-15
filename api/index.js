@@ -1,0 +1,501 @@
+import { MongoClient } from 'mongodb';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DB_NAME = process.env.MONGODB_DB || 'kevman_vino';
+
+let cachedClient = null;
+let seeded = false;
+
+async function getDb() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error('MONGODB_URI environment variable is not set in Vercel.');
+  }
+  if (!cachedClient) {
+    cachedClient = new MongoClient(uri);
+    await cachedClient.connect();
+  }
+  const db = cachedClient.db(DB_NAME);
+  if (!seeded) {
+    await ensureSeeded(db);
+    seeded = true;
+  }
+  return db;
+}
+
+async function ensureSeeded(db) {
+  const count = await db.collection('wines').countDocuments();
+  if (count > 0) return;
+
+  const seedPath = path.join(__dirname, '..', 'seed.json');
+  if (!fs.existsSync(seedPath)) return;
+  const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+
+  const collections = [
+    'company_settings',
+    'warehouses',
+    'producers',
+    'allergens',
+    'wines',
+    'inventory',
+    'movements',
+    'movement_items',
+  ];
+
+  for (const col of collections) {
+    const docs = seed[col] || [];
+    if (docs.length > 0) {
+      await db.collection(col).insertMany(docs);
+      const maxId = docs.reduce((m, d) => (typeof d.id === 'number' && d.id > m ? d.id : m), 0);
+      if (maxId > 0) {
+        await db.collection('counters').updateOne(
+          { _id: col },
+          { $set: { seq: maxId } },
+          { upsert: true }
+        );
+      }
+    }
+  }
+}
+
+async function nextId(db, name) {
+  const res = await db.collection('counters').findOneAndUpdate(
+    { _id: name },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: 'after' }
+  );
+  return res.seq;
+}
+
+function isOutboundCausale(causale) {
+  const c = (causale || '').toLowerCase();
+  return c.includes('scarico') || c.includes('vendita') || c.includes('rottura') || c.includes('omaggio');
+}
+
+async function adjustInventory(db, warehouseId, wineId, delta) {
+  const existing = await db.collection('inventory').findOne({ warehouse_id: warehouseId, wine_id: wineId });
+  if (!existing) {
+    await db.collection('inventory').insertOne({
+      warehouse_id: warehouseId,
+      wine_id: wineId,
+      quantity: Math.max(0, delta),
+    });
+  } else {
+    const newQty = Math.max(0, Number(existing.quantity || 0) + delta);
+    await db.collection('inventory').updateOne(
+      { warehouse_id: warehouseId, wine_id: wineId },
+      { $set: { quantity: newQty } }
+    );
+  }
+}
+
+async function applyMovementStock(db, movementId, direction = 1) {
+  const mv = await db.collection('movements').findOne({ id: movementId });
+  if (!mv) throw new Error('Movement not found');
+  const items = await db.collection('movement_items').find({ movement_id: movementId }).toArray();
+  const sign = (isOutboundCausale(mv.causale) ? -1 : 1) * direction;
+  for (const item of items) {
+    if (!item.wine_id) continue;
+    await adjustInventory(db, mv.warehouse_id, item.wine_id, Number(item.quantity) * sign);
+  }
+}
+
+async function getBootstrap(db) {
+  const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems] = await Promise.all([
+    db.collection('company_settings').findOne({ id: 1 }),
+    db.collection('warehouses').find({}).sort({ id: 1 }).toArray(),
+    db.collection('producers').find({}).sort({ name: 1 }).toArray(),
+    db.collection('allergens').find({}).sort({ id: 1 }).toArray(),
+    db.collection('wines').find({}).sort({ name: 1 }).toArray(),
+    db.collection('inventory').find({}).toArray(),
+    db.collection('movements').find({}).sort({ number: -1, id: -1 }).toArray(),
+    db.collection('movement_items').find({}).sort({ movement_id: 1, line_no: 1 }).toArray(),
+  ]);
+
+  const prodMap = Object.fromEntries(producers.map(p => [p.id, p.name]));
+  const whMap = Object.fromEntries(warehouses.map(w => [w.id, w.name]));
+  const stockByWine = {};
+  for (const inv of invRaw) {
+    stockByWine[inv.wine_id] = (stockByWine[inv.wine_id] || 0) + Number(inv.quantity || 0);
+  }
+
+  const wines = winesRaw.map(w => ({
+    ...w,
+    producer_name: prodMap[w.producer_id] || null,
+    total_stock: stockByWine[w.id] || 0,
+  }));
+  const wineMap = Object.fromEntries(wines.map(w => [w.id, w]));
+
+  const inventory = invRaw
+    .filter(i => whMap[i.warehouse_id] && wineMap[i.wine_id])
+    .map(i => {
+      const w = wineMap[i.wine_id];
+      return {
+        warehouse_id: i.warehouse_id,
+        wine_id: i.wine_id,
+        quantity: i.quantity,
+        warehouse_name: whMap[i.warehouse_id],
+        code: w.code,
+        wine_name: w.name,
+        vintage: w.vintage,
+        category: w.category,
+        cost_price: w.cost_price,
+        sell_price: w.sell_price,
+        min_stock: w.min_stock,
+        producer_name: w.producer_name,
+      };
+    })
+    .sort((a, b) => a.warehouse_id - b.warehouse_id || a.wine_name.localeCompare(b.wine_name));
+
+  const itemsByMv = {};
+  for (const it of mvItems) {
+    (itemsByMv[it.movement_id] ||= []).push(it);
+  }
+  const movements = movementsRaw.map(m => {
+    const items = itemsByMv[m.id] || [];
+    return {
+      ...m,
+      warehouse_name: whMap[m.warehouse_id] || '',
+      items_count: items.length,
+      total_qty: items.reduce((s, it) => s + Number(it.quantity || 0), 0),
+      items,
+    };
+  });
+
+  return { company, warehouses, producers, allergens, wines, inventory, movements };
+}
+
+export default async function handler(req, res) {
+  try {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const pathname = url.pathname;
+    const method = req.method;
+    const b = req.body && typeof req.body === 'object' ? req.body : {};
+
+    if (method === 'POST' && pathname === '/api/login') {
+      const email = String(b.email || '').trim().toLowerCase();
+      const pass = String(b.password || '');
+      const validEmail = (process.env.STAFF_EMAIL || 'khshifat@gmail.com').toLowerCase();
+      const validPass = process.env.STAFF_PASSWORD || 'miramonti2027';
+      if (email === validEmail && pass === validPass) {
+        return res.status(200).json({ ok: true, user: { name: 'Kh Shifat Manjum', email } });
+      }
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const db = await getDb();
+
+    if (method === 'GET' && pathname === '/api/bootstrap') {
+      return res.status(200).json(await getBootstrap(db));
+    }
+
+    if (method === 'PUT' && pathname === '/api/company') {
+      await db.collection('company_settings').updateOne(
+        { id: 1 },
+        {
+          $set: {
+            hotel_name: b.hotel_name || 'Hotel Kevman',
+            company_code: b.company_code || '1001',
+            vat_number: b.vat_number || '',
+            address: b.address || '',
+            currency: b.currency || 'EUR',
+          },
+        },
+        { upsert: true }
+      );
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/warehouses') {
+      const id = await nextId(db, 'warehouses');
+      await db.collection('warehouses').insertOne({
+        id,
+        code: (b.code || b.name || 'WH').toUpperCase().slice(0, 16),
+        name: b.name,
+        location: b.location || '',
+        notes: b.notes || '',
+      });
+      return res.status(201).json({ id });
+    }
+    if (method === 'DELETE' && /^\/api\/warehouses\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('warehouses').deleteOne({ id });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/producers') {
+      const id = await nextId(db, 'producers');
+      await db.collection('producers').insertOne({
+        id,
+        name: b.name,
+        region: b.region || '',
+        country: b.country || 'Italia',
+        notes: b.notes || '',
+      });
+      return res.status(201).json({ id });
+    }
+    if (method === 'DELETE' && /^\/api\/producers\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('producers').deleteOne({ id });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/allergens') {
+      const id = await nextId(db, 'allergens');
+      await db.collection('allergens').insertOne({
+        id,
+        code: String(b.code || '').toUpperCase(),
+        name_it: b.name_it,
+        name_en: b.name_en || b.name_it,
+      });
+      return res.status(201).json({ id });
+    }
+    if (method === 'DELETE' && /^\/api\/allergens\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('allergens').deleteOne({ id });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/wines') {
+      let producerId = b.producer_id ? Number(b.producer_id) : null;
+      if (!producerId && b.producer_name) {
+        const pname = b.producer_name.trim();
+        const ex = await db.collection('producers').findOne({ name: { $regex: `^${pname}$`, $options: 'i' } });
+        if (ex) producerId = ex.id;
+        else {
+          producerId = await nextId(db, 'producers');
+          await db.collection('producers').insertOne({ id: producerId, name: pname, region: b.region || '', country: 'Italia', notes: '' });
+        }
+      }
+      const id = await nextId(db, 'wines');
+      const code = (b.code || `VIN-${Date.now().toString().slice(-4)}`).trim();
+      await db.collection('wines').insertOne({
+        id,
+        code,
+        barcode: b.barcode || '',
+        name: b.name,
+        producer_id: producerId,
+        vintage: b.vintage || '',
+        category: b.category || 'Rosso',
+        format_ml: Number(b.format_ml || 750),
+        region: b.region || '',
+        grape: b.grape || '',
+        alcohol: b.alcohol || '13.5%',
+        tasting_notes: b.tasting_notes || '',
+        pairings: b.pairings || '',
+        image_url: b.image_url || '',
+        cost_price: Number(b.cost_price || 0),
+        sell_price: Number(b.sell_price || 0),
+        glass_price: Number(b.glass_price || 0),
+        allergens: b.allergens || 'Solfiti',
+        min_stock: Number(b.min_stock ?? 3),
+        active_on_list: b.active_on_list === false ? 0 : 1,
+        notes: b.notes || '',
+      });
+      if (b.initial_qty && Number(b.initial_qty) > 0 && b.warehouse_id) {
+        await db.collection('inventory').updateOne(
+          { warehouse_id: Number(b.warehouse_id), wine_id: id },
+          { $set: { quantity: Number(b.initial_qty) } },
+          { upsert: true }
+        );
+      }
+      return res.status(201).json({ id });
+    }
+
+    if (method === 'PUT' && /^\/api\/wines\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('wines').updateOne(
+        { id },
+        {
+          $set: {
+            code: b.code,
+            barcode: b.barcode || '',
+            name: b.name,
+            producer_id: b.producer_id ? Number(b.producer_id) : null,
+            vintage: b.vintage || '',
+            category: b.category || 'Rosso',
+            format_ml: Number(b.format_ml || 750),
+            region: b.region || '',
+            grape: b.grape || '',
+            alcohol: b.alcohol || '13.5%',
+            tasting_notes: b.tasting_notes || '',
+            pairings: b.pairings || '',
+            image_url: b.image_url || '',
+            cost_price: Number(b.cost_price || 0),
+            sell_price: Number(b.sell_price || 0),
+            glass_price: Number(b.glass_price || 0),
+            allergens: b.allergens || 'Solfiti',
+            min_stock: Number(b.min_stock ?? 3),
+            active_on_list: b.active_on_list ? 1 : 0,
+            notes: b.notes || '',
+          },
+        }
+      );
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'DELETE' && /^\/api\/wines\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('wines').deleteOne({ id });
+      await db.collection('inventory').deleteMany({ wine_id: id });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/inventory/adjust') {
+      await adjustInventory(db, Number(b.warehouse_id), Number(b.wine_id), Number(b.delta || 0));
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/movements') {
+      const id = await nextId(db, 'movements');
+      const lastMv = await db.collection('movements').find({}).sort({ number: -1 }).limit(1).toArray();
+      const maxNum = lastMv[0]?.number || 425;
+      const number = b.number ? Number(b.number) : maxNum + 1;
+      await db.collection('movements').insertOne({
+        id,
+        number,
+        causale: b.causale || 'scarico mescita',
+        warehouse_id: Number(b.warehouse_id),
+        date: b.date || new Date().toISOString().slice(0, 10),
+        note: b.note || '',
+        status: 'draft',
+      });
+      return res.status(201).json({ id, number });
+    }
+
+    if (method === 'PUT' && /^\/api\/movements\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('movements').updateOne(
+        { id },
+        { $set: { causale: b.causale, warehouse_id: Number(b.warehouse_id), date: b.date, note: b.note || '' } }
+      );
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && /^\/api\/movements\/\d+\/items$/.test(pathname)) {
+      const id = Number(pathname.split('/')[3]);
+      const mv = await db.collection('movements').findOne({ id });
+      if (!mv) return res.status(404).json({ error: 'Movement not found' });
+      const lastItem = await db.collection('movement_items').find({ movement_id: id }).sort({ line_no: -1 }).limit(1).toArray();
+      const maxLine = lastItem[0]?.line_no || 0;
+      const wine = b.wine_id ? await db.collection('wines').findOne({ id: Number(b.wine_id) }) : null;
+      const itemId = await nextId(db, 'movement_items');
+      await db.collection('movement_items').insertOne({
+        id: itemId,
+        movement_id: id,
+        line_no: maxLine + 1,
+        item_type: b.item_type || 'Articolo',
+        wine_id: wine?.id || null,
+        code: b.code || wine?.code || 'ART',
+        description: b.description || (wine ? `${wine.name}${wine.vintage ? ` (${wine.vintage})` : ''}` : 'Articolo'),
+        quantity: Number(b.quantity || 1),
+      });
+      if (mv.status === 'confirmed' && wine?.id) {
+        const sign = isOutboundCausale(mv.causale) ? -1 : 1;
+        await adjustInventory(db, mv.warehouse_id, wine.id, Number(b.quantity || 1) * sign);
+      }
+      return res.status(201).json({ id: itemId });
+    }
+
+    if (method === 'DELETE' && /^\/api\/movements\/\d+\/items\/\d+$/.test(pathname)) {
+      const parts = pathname.split('/');
+      const mvId = Number(parts[3]);
+      const itemId = Number(parts[5]);
+      const mv = await db.collection('movements').findOne({ id: mvId });
+      const item = await db.collection('movement_items').findOne({ id: itemId, movement_id: mvId });
+      if (item && mv?.status === 'confirmed' && item.wine_id) {
+        const reverseSign = isOutboundCausale(mv.causale) ? 1 : -1;
+        await adjustInventory(db, mv.warehouse_id, item.wine_id, Number(item.quantity) * reverseSign);
+      }
+      await db.collection('movement_items').deleteOne({ id: itemId, movement_id: mvId });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && /^\/api\/movements\/\d+\/confirm$/.test(pathname)) {
+      const id = Number(pathname.split('/')[3]);
+      const mv = await db.collection('movements').findOne({ id });
+      if (!mv) return res.status(404).json({ error: 'Movement not found' });
+      if (mv.status !== 'confirmed') {
+        await applyMovementStock(db, id, 1);
+        await db.collection('movements').updateOne({ id }, { $set: { status: 'confirmed' } });
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'DELETE' && /^\/api\/movements\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      const mv = await db.collection('movements').findOne({ id });
+      if (mv?.status === 'confirmed') {
+        await applyMovementStock(db, id, -1);
+      }
+      await db.collection('movements').deleteOne({ id });
+      await db.collection('movement_items').deleteMany({ movement_id: id });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (method === 'POST' && pathname === '/api/import') {
+      const rows = Array.isArray(b.rows) ? b.rows : [];
+      const firstWh = await db.collection('warehouses').find({}).sort({ id: 1 }).limit(1).toArray();
+      const warehouseId = Number(b.warehouse_id || firstWh[0]?.id || 1);
+      let imported = 0;
+      for (const r of rows) {
+        const name = String(r.name || r.descrizione || r.vino || '').trim();
+        if (!name) continue;
+        let producerId = null;
+        const prodName = String(r.producer || r.produttore || '').trim();
+        if (prodName) {
+          const exP = await db.collection('producers').findOne({ name: { $regex: `^${prodName}$`, $options: 'i' } });
+          if (exP) producerId = exP.id;
+          else {
+            producerId = await nextId(db, 'producers');
+            await db.collection('producers').insertOne({ id: producerId, name: prodName, region: r.region || r.regione || '', country: 'Italia', notes: '' });
+          }
+        }
+        const code = String(r.code || r.codice || `IMP-${Date.now().toString().slice(-4)}-${imported + 1}`).trim();
+        const exW = await db.collection('wines').findOne({ code });
+        let wineId;
+        if (exW) {
+          wineId = exW.id;
+        } else {
+          wineId = await nextId(db, 'wines');
+          await db.collection('wines').insertOne({
+            id: wineId,
+            code,
+            barcode: String(r.barcode || r.ean || ''),
+            name,
+            producer_id: producerId,
+            vintage: String(r.vintage || r.annata || ''),
+            category: String(r.category || r.categoria || 'Rosso'),
+            format_ml: Number(r.format_ml || 750),
+            region: String(r.region || r.regione || ''),
+            grape: String(r.grape || r.uvaggio || ''),
+            cost_price: Number(r.cost_price || r.costo || 0),
+            sell_price: Number(r.sell_price || r.prezzo || 0),
+            glass_price: Number(r.glass_price || r.mescita || 0),
+            allergens: String(r.allergens || r.allergeni || 'Solfiti'),
+            min_stock: Number(r.min_stock || 3),
+            active_on_list: 1,
+          });
+        }
+        const qty = Number(r.quantity ?? r.quantita ?? r.stock ?? 0);
+        if (!Number.isNaN(qty) && qty >= 0) {
+          await db.collection('inventory').updateOne(
+            { warehouse_id: warehouseId, wine_id: wineId },
+            { $set: { quantity: qty } },
+            { upsert: true }
+          );
+        }
+        imported++;
+      }
+      return res.status(200).json({ imported });
+    }
+
+    return res.status(404).json({ error: 'Not found' });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: err.message });
+  }
+}

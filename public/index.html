@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kevman Vino — Gestione Cantina &amp; Carte Vini</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header (Barolo Burgundy Theme) -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a href="#dashboard" class="brand-link" data-route="dashboard">
+          <svg class="brand-logo" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="6" fill="#4B1220" stroke="#D4AF37" stroke-width="1.5"/>
+            <path d="M13 8h4v5l2 3v12h-8V16l2-3V8z" fill="#fff" opacity="0.92"/>
+            <path d="M22 14h6v3c0 2.5-1.5 4.2-3 4.5V26h2v2h-6v-2h2v-4.5c-1.5-.3-3-2-3-4.5v-3z" fill="#D4AF37"/>
+          </svg>
+          <span class="brand-text"><strong>kevman</strong><span>vino</span></span>
+        </a>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Top Navigation">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <button type="button" class="icon-btn notif-btn" id="lowStockBell" aria-label="Low stock alerts" data-route="inventario">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="badge-count" id="lowStockCount">0</span>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="topbar-action" id="quickPourBtn">
+            + <span data-i18n="quickPour">Scarico Rapido</span>
+          </button>
+          <div class="user-pill">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+            <span>Kevin Nicolato</span>
+          </div>
+          <select class="lang-select" id="langSelect" aria-label="Language / Lingua / Sprache">
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="de">🇩🇪 Deutsch</option>
+          </select>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-scroll">
+        <div class="sidebar-section" data-i18n="secAzienda">AZIENDA</div>
+        <ul class="nav-list">
+          <li><button type="button" class="nav-item" data-route="azienda"><span class="nav-ico">🏢</span> <span data-i18n="navAzienda">Dati dell'azienda</span></button></li>
+          <li><button type="button" class="nav-item" data-route="produttori"><span class="nav-ico">🍇</span> <span data-i18n="navProduttori">Elenco produttori</span></button></li>
+          <li class="nav-group open">
+            <button type="button" class="nav-item nav-group-toggle" id="magazziniToggle">
+              <span class="nav-ico">🏛️</span> <span data-i18n="navMagazzini">Magazzini</span>
+              <span class="caret">▾</span>
+            </button>
+            <ul class="nav-sublist">
+              <li><button type="button" class="nav-subitem" data-route="inventario" data-i18n="navInventario">Inventario</button></li>
+              <li><button type="button" class="nav-subitem" data-route="magazzini" data-i18n="navElencoMag">Elenco dei magazzini</button></li>
+              <li><button type="button" class="nav-subitem" data-route="movimenti" data-i18n="navMovimenti">Movimenti di magazzino</button></li>
+              <li><button type="button" class="nav-subitem" data-route="articoli" data-i18n="navArticoli">Elenco articoli</button></li>
+            </ul>
+          </li>
+          <li><button type="button" class="nav-item" data-route="dashboard"><span class="nav-ico">📊</span> <span data-i18n="navStatistiche">Statistiche</span></button></li>
+          <li><button type="button" class="nav-item" data-route="codici"><span class="nav-ico">🏷️</span> <span data-i18n="navCodici">Codici articolo</span></button></li>
+          <li><button type="button" class="nav-item" data-route="allergeni"><span class="nav-ico">⚠️</span> <span data-i18n="navAllergeni">Gestione allergeni</span></button></li>
+        </ul>
+
+        <div class="sidebar-section" data-i18n="secAttivita">ATTIVITÀ</div>
+        <ul class="nav-list">
+          <li><button type="button" class="nav-item" data-route="listino"><span class="nav-ico">💶</span> <span data-i18n="navListino">Listino</span></button></li>
+          <li><button type="button" class="nav-item" data-route="carte"><span class="nav-ico">📜</span> <span data-i18n="navCarte">Carte Vini</span></button></li>
+          <li><a class="nav-item" href="/ipad" target="_blank" style="text-decoration:none;"><span class="nav-ico">📱</span> <span>Carta iPad (Ospiti)</span></a></li>
+          <li><button type="button" class="nav-item" data-route="importa"><span class="nav-ico">📥</span> <span data-i18n="navImporta">Importa da EnoWeb</span></button></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle">Movimenti di magazzino</h1>
+          <div class="breadcrumb" id="breadcrumb">Home &gt; Magazzini &gt; Movimenti di magazzino</div>
+        </div>
+        <div id="pageActions"></div>
+      </div>
+
+      <div id="flashBanner" class="flash-banner" hidden></div>
+      <div id="viewRoot"></div>
+
+      <footer class="app-footer">
+        <span><strong>Kevman Vino</strong> — Hotel Cellar &amp; Wine List System</span>
+        <span>Zero €2k/yr fee • Local SQLite DB</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Native Modal Dialog: Add Wine / Edit Wine -->
+  <dialog id="wineDialog" aria-labelledby="wineDialogTitle" closedby="any">
+    <div class="dialog-header">
+      <h1 id="wineDialogTitle" data-i18n="dlgNewWine">Nuovo Articolo (Vino)</h1>
+      <button type="button" class="dialog-close" data-close-dialog="wineDialog" aria-label="Close">×</button>
+    </div>
+    <form id="wineForm" class="dialog-body">
+      <input type="hidden" name="id" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="wCode" data-i18n="lblCode">Codice *</label>
+          <input id="wCode" name="code" required placeholder="VIN-006" autofocus />
+          <div class="error-msg" data-i18n="errCode">Inserisci un codice articolo.</div>
+        </div>
+        <div class="field">
+          <label for="wBarcode">Barcode / EAN</label>
+          <input id="wBarcode" name="barcode" placeholder="8001234567890" />
+        </div>
+        <div class="field span-2">
+          <label for="wName" data-i18n="lblWineName">Nome Vino / Descrizione *</label>
+          <input id="wName" name="name" required placeholder="Brunello di Montalcino DOCG" />
+          <div class="error-msg" data-i18n="errWineName">Inserisci il nome del vino.</div>
+        </div>
+        <div class="field">
+          <label for="wProducer" data-i18n="lblProducer">Produttore</label>
+          <input id="wProducer" name="producer_name" list="producerDatalist" placeholder="Biondi Santi" />
+          <datalist id="producerDatalist"></datalist>
+        </div>
+        <div class="field">
+          <label for="wVintage" data-i18n="lblVintage">Annata</label>
+          <input id="wVintage" name="vintage" placeholder="2019 / NV" />
+        </div>
+        <div class="field">
+          <label for="wCategory" data-i18n="lblCategory">Categoria</label>
+          <select id="wCategory" name="category">
+            <option value="Rosso">Rosso</option>
+            <option value="Bianco">Bianco</option>
+            <option value="Bollicine">Bollicine / Champagne</option>
+            <option value="Rosato">Rosato</option>
+            <option value="Dolce">Dolce / Passito</option>
+            <option value="Distillati">Distillati / Liquori</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wFormat" data-i18n="lblFormat">Formato (ml)</label>
+          <input id="wFormat" name="format_ml" type="number" value="750" min="50" />
+        </div>
+        <div class="field">
+          <label for="wRegion" data-i18n="lblRegion">Regione</label>
+          <input id="wRegion" name="region" placeholder="Toscana" />
+        </div>
+        <div class="field">
+          <label for="wGrape" data-i18n="lblGrape">Uvaggio</label>
+          <input id="wGrape" name="grape" placeholder="Sangiovese" />
+        </div>
+        <div class="field">
+          <label for="wCost" data-i18n="lblCost">Costo (€)</label>
+          <input id="wCost" name="cost_price" type="number" step="0.01" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="wSell" data-i18n="lblSell">Prezzo Carta (€)</label>
+          <input id="wSell" name="sell_price" type="number" step="0.01" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="wGlass" data-i18n="lblGlass">Prezzo Calice / Mescita (€)</label>
+          <input id="wGlass" name="glass_price" type="number" step="0.01" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="wMinStock" data-i18n="lblMinStock">Scorta Minima</label>
+          <input id="wMinStock" name="min_stock" type="number" min="0" value="3" />
+        </div>
+        <div class="field">
+          <label for="wAllergens" data-i18n="lblAllergens">Allergeni</label>
+          <input id="wAllergens" name="allergens" value="Solfiti" />
+        </div>
+        <div class="field" id="wInitQtyWrap">
+          <label for="wInitQty" data-i18n="lblInitQty">Giacenza Iniziale (Cantina)</label>
+          <input id="wInitQty" name="initial_qty" type="number" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="wAlcohol">Gradazione (%)</label>
+          <input id="wAlcohol" name="alcohol" value="13.5%" placeholder="13.5%" />
+        </div>
+        <div class="field">
+          <label for="wImage">Foto Bottiglia (URL)</label>
+          <input id="wImage" name="image_url" placeholder="https://..." />
+        </div>
+        <div class="field span-2">
+          <label for="wTasting">Note di Degustazione (iPad)</label>
+          <textarea id="wTasting" name="tasting_notes" rows="2" placeholder="Profumi, gusto, struttura..."></textarea>
+        </div>
+        <div class="field span-2">
+          <label for="wPairings">Abbinamenti Consigliati (iPad)</label>
+          <input id="wPairings" name="pairings" placeholder="es. Pesce al forno, crostacei, formaggi..." />
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="wineDialog" data-i18n="btnCancel">Annulla</button>
+        <button type="submit" class="btn btn-success" data-i18n="btnSaveItem">Salva Articolo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog: Add Movement Detail Line -->
+  <dialog id="detailDialog" aria-labelledby="detailDialogTitle" closedby="any">
+    <div class="dialog-header">
+      <h1 id="detailDialogTitle" data-i18n="dlgNewDetail">Nuovo dettaglio movimento</h1>
+      <button type="button" class="dialog-close" data-close-dialog="detailDialog" aria-label="Close">×</button>
+    </div>
+    <form id="detailForm" class="dialog-body">
+      <div class="form-grid">
+        <div class="field span-2">
+          <label for="dWine" data-i18n="lblSelectWine">Seleziona Vino / Articolo *</label>
+          <select id="dWine" name="wine_id" required autofocus></select>
+        </div>
+        <div class="field">
+          <label for="dType" data-i18n="lblType">Tipo</label>
+          <select id="dType" name="item_type">
+            <option value="Articolo">Articolo</option>
+            <option value="Calice">Calice / Mescita</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dQty" data-i18n="lblQty">Quantità *</label>
+          <input id="dQty" name="quantity" type="number" step="0.5" min="0.5" value="1" required />
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="detailDialog" data-i18n="btnCancel">Annulla</button>
+        <button type="submit" class="btn btn-primary" data-i18n="btnAddDetail">+ Aggiungi dettaglio</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/auth.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
