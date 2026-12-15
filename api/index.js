@@ -27,6 +27,31 @@ async function getDb() {
 }
 
 async function ensureSeeded(db) {
+  // Deduplicate if concurrent cold starts seeded more than once
+  const whCount = await db.collection('warehouses').countDocuments();
+  if (whCount > 3) {
+    for (const col of ['company_settings', 'warehouses', 'producers', 'allergens', 'wines', 'movements', 'movement_items']) {
+      const docs = await db.collection(col).find({}).toArray();
+      const seen = new Set();
+      const dupIds = [];
+      for (const d of docs) {
+        if (seen.has(d.id)) dupIds.push(d._id);
+        else seen.add(d.id);
+      }
+      if (dupIds.length) await db.collection(col).deleteMany({ _id: { $in: dupIds } });
+    }
+    const invDocs = await db.collection('inventory').find({}).toArray();
+    const seenInv = new Set();
+    const dupInv = [];
+    for (const d of invDocs) {
+      const k = `${d.warehouse_id}_${d.wine_id}`;
+      if (seenInv.has(k)) dupInv.push(d._id);
+      else seenInv.add(k);
+    }
+    if (dupInv.length) await db.collection('inventory').deleteMany({ _id: { $in: dupInv } });
+    return;
+  }
+
   const count = await db.collection('wines').countDocuments();
   if (count > 0) return;
 
@@ -177,14 +202,25 @@ export default async function handler(req, res) {
     const b = req.body && typeof req.body === 'object' ? req.body : {};
 
     if (method === 'POST' && pathname === '/api/login') {
-      const email = String(b.email || '').trim().toLowerCase();
+      const loginId = String(b.email || b.username || '').trim().toLowerCase();
       const pass = String(b.password || '');
-      const validEmail = (process.env.STAFF_EMAIL || 'khshifat@gmail.com').toLowerCase();
-      const validPass = process.env.STAFF_PASSWORD || 'miramonti2027';
-      if (email === validEmail && pass === validPass) {
-        return res.status(200).json({ ok: true, user: { name: 'Kh Shifat Manjum', email } });
+      const users = [
+        {
+          ids: ['kevin', 'kevin@kevmanvino.it', 'kevin@miramonti.it'],
+          pass: process.env.KEVIN_PASSWORD || 'kevin2027',
+          user: { name: 'Kevin', username: 'kevin' }
+        },
+        {
+          ids: ['manjum', (process.env.STAFF_EMAIL || 'khshifat@gmail.com').toLowerCase()],
+          pass: process.env.STAFF_PASSWORD || 'miramonti2027',
+          user: { name: 'Manjum', username: 'manjum' }
+        }
+      ];
+      const match = users.find(u => u.ids.includes(loginId) && u.pass === pass);
+      if (match) {
+        return res.status(200).json({ ok: true, user: match.user });
       }
-      return res.status(401).json({ error: 'Invalid email or password' });
+      return res.status(401).json({ error: 'Invalid username/email or password' });
     }
 
     const db = await getDb();
