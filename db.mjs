@@ -95,6 +95,15 @@ export function initDb() {
       description TEXT NOT NULL,
       quantity REAL NOT NULL DEFAULT 1
     );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ts TEXT NOT NULL DEFAULT (datetime('now')),
+      user TEXT NOT NULL DEFAULT 'Staff',
+      method TEXT NOT NULL,
+      path TEXT NOT NULL,
+      summary TEXT DEFAULT ''
+    );
   `);
 
   // Safe migration for existing databases adding iPad fields

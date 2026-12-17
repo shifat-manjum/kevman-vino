@@ -51,6 +51,7 @@ async function getDb() {
       db.collection('movements').createIndex({ id: 1 }),
       db.collection('movements').createIndex({ number: -1 }),
       db.collection('movement_items').createIndex({ movement_id: 1, line_no: 1 }),
+      db.collection('audit_logs').createIndex({ ts: -1 }),
     ]).catch(() => {});
   }
   return db;
@@ -165,7 +166,7 @@ async function getBootstrap(db) {
     return bootstrapCache.data;
   }
   const noId = { projection: { _id: 0 } };
-  const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems] = await Promise.all([
+  const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems, auditLogs] = await Promise.all([
     db.collection('company_settings').findOne({ id: 1 }, noId),
     db.collection('warehouses').find({}, noId).sort({ id: 1 }).toArray(),
     db.collection('producers').find({}, noId).sort({ name: 1 }).toArray(),
@@ -174,6 +175,7 @@ async function getBootstrap(db) {
     db.collection('inventory').find({}, noId).toArray(),
     db.collection('movements').find({}, noId).sort({ number: -1, id: -1 }).toArray(),
     db.collection('movement_items').find({}, noId).sort({ movement_id: 1, line_no: 1 }).toArray(),
+    db.collection('audit_logs').find({}, noId).sort({ ts: -1 }).limit(60).toArray(),
   ]);
 
   const prodMap = Object.fromEntries(producers.map(p => [p.id, p.name]));
@@ -227,7 +229,7 @@ async function getBootstrap(db) {
     };
   });
 
-  const result = { company, warehouses, producers, allergens, wines, inventory, movements };
+  const result = { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs: auditLogs };
   bootstrapCache = { data: result, ts: Date.now() };
   return result;
 }
@@ -317,8 +319,18 @@ export default async function handler(req, res) {
       return res.status(200).json(await getIpadMenu(db));
     }
 
-    // Any mutating request invalidates the warm lambda read cache
-    if (method !== 'GET') invalidateCaches();
+    // Any mutating request invalidates the warm lambda read cache & logs an audit entry
+    if (method !== 'GET') {
+      invalidateCaches();
+      const actor = String(req.headers['x-kevman-user'] || 'Staff').slice(0, 40);
+      db.collection('audit_logs').insertOne({
+        ts: new Date().toISOString(),
+        user: actor,
+        method,
+        path: pathname,
+        summary: b.name || b.causale || (b.delta !== undefined ? `Stock ${b.delta > 0 ? '+' : ''}${b.delta} (wine #${b.wine_id})` : (b.hotel_name || '')),
+      }).catch(() => {});
+    }
 
     if (method === 'PUT' && pathname === '/api/company') {
       await db.collection('company_settings').updateOne(

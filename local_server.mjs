@@ -82,7 +82,8 @@ function getBootstrap() {
     m.items = itemsByMv[m.id] || [];
   }
 
-  return { company, warehouses, producers, allergens, wines, inventory, movements };
+  const audit_logs = db.prepare('SELECT ts, user, method, path, summary FROM audit_logs ORDER BY id DESC LIMIT 60').all();
+  return { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs };
 }
 
 function isOutboundCausale(causale) {
@@ -235,6 +236,9 @@ const server = http.createServer(async (req, res) => {
       // Inventory quick adjust
       if (req.method === 'POST' && pathname === '/api/inventory/adjust') {
         const b = await readBody(req);
+        const actor = String(req.headers['x-kevman-user'] || 'Staff').slice(0, 40);
+        db.prepare('INSERT INTO audit_logs (ts, user, method, path, summary) VALUES (?, ?, ?, ?, ?)')
+          .run(new Date().toISOString(), actor, 'POST', pathname, `Stock ${b.delta > 0 ? '+' : ''}${b.delta} (wine #${b.wine_id})`);
         const whId = Number(b.warehouse_id);
         const wineId = Number(b.wine_id);
         const delta = Number(b.delta || 0);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kevman Vino — Gestione Cantina &amp; Carte Vini</title>
   <link rel="preload" href="/api/bootstrap" as="fetch" crossorigin />
-  <link rel="stylesheet" href="/styles.css?v=20261213" />
+  <link rel="stylesheet" href="/styles.css?v=20261217" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -80,6 +80,8 @@
           <li><button type="button" class="nav-item" data-route="carte"><span class="nav-ico">📜</span> <span data-i18n="navCarte">Carte Vini</span></button></li>
           <li><a class="nav-item" href="/ipad" target="_blank" style="text-decoration:none;"><span class="nav-ico">📱</span> <span>Carta iPad (Ospiti)</span></a></li>
           <li><button type="button" class="nav-item" data-route="importa"><span class="nav-ico">📥</span> <span data-i18n="navImporta">Importa da EnoWeb</span></button></li>
+          <li><button type="button" class="nav-item" data-route="audit"><span class="nav-ico">🛡️</span> <span data-i18n="navAudit">Registro Attività</span></button></li>
+          <li><button type="button" class="nav-item" data-route="termini"><span class="nav-ico">📄</span> <span data-i18n="navTermini">Termini &amp; Contratto</span></button></li>
         </ul>
       </div>
     </aside>
@@ -98,8 +100,8 @@
       <div id="viewRoot"></div>
 
       <footer class="app-footer">
-        <span><strong>Kevman Vino</strong> — Hotel Cellar &amp; Wine List System</span>
-        <span>Zero €2k/yr fee • Local SQLite DB</span>
+        <span><strong>Kevman Vino</strong> — Hospitality Wine Intelligence • Alto Adige / Südtirol</span>
+        <button type="button" class="btn btn-sm btn-secondary" data-route="termini" data-i18n="footerTerms">Termini &amp; Condizioni • Contratto 36 Mesi • GDPR</button>
       </footer>
     </main>
   </div>
@@ -242,7 +244,7 @@
     </form>
   </dialog>
 
-  <script src="/auth.js?v=20261213"></script>
-  <script type="module" src="/app.js?v=20261213"></script>
+  <script src="/auth.js?v=20261217"></script>
+  <script type="module" src="/app.js?v=20261217"></script>
 </body>
 </html>

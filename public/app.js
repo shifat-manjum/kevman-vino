@@ -16,6 +16,10 @@ const I18N = {
     navListino: 'Listino',
     navCarte: 'Carte Vini',
     navImporta: 'Importa da EnoWeb',
+    navAudit: 'Registro Attività',
+    navTermini: 'Termini & Contratto',
+    footerTerms: 'Termini & Condizioni • Contratto 36 Mesi • GDPR',
+    btnExportExcel: '⬇ Esporta Excel / CSV',
     // Dialogs
     dlgNewWine: 'Nuovo Articolo (Vino)',
     dlgEditWine: 'Modifica',
@@ -161,6 +165,10 @@ const I18N = {
     navListino: 'Price list',
     navCarte: 'Wine lists',
     navImporta: 'Import from EnoWeb',
+    navAudit: 'Activity Audit Log',
+    navTermini: 'Terms & 3-Yr Contract',
+    footerTerms: 'Terms & Conditions • 36-Month Agreement • GDPR',
+    btnExportExcel: '⬇ Export Excel / CSV',
     // Dialogs
     dlgNewWine: 'New Wine / Item',
     dlgEditWine: 'Edit',
@@ -306,6 +314,10 @@ const I18N = {
     navListino: 'Preisliste',
     navCarte: 'Weinkarten',
     navImporta: 'Import aus EnoWeb',
+    navAudit: 'Aktivitätsprotokoll',
+    navTermini: 'AGB & 3-Jahres-Vertrag',
+    footerTerms: 'AGB & Lizenzvertrag (36 Monate) • DSGVO',
+    btnExportExcel: '⬇ Excel / CSV Export',
     // Dialogs
     dlgNewWine: 'Neuer Artikel (Wein)',
     dlgEditWine: 'Bearbeiten',
@@ -464,8 +476,9 @@ function money(n) {
 }
 
 async function api(url, options = {}) {
+  const userName = ($('#currentUserName')?.textContent || 'Staff').trim();
   const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Kevman-User': userName },
     ...options,
   });
   const data = await res.json();
@@ -805,10 +818,13 @@ function renderInventario() {
   $('#pageTitle').textContent = t('titleInv');
   $('#breadcrumb').textContent = `Home > ${t('navMagazzini')} > ${t('navInventario')}`;
   $('#pageActions').innerHTML = `
-    <select id="whFilter">
-      <option value="all">${esc(t('allWarehouses'))}</option>
-      ${warehouses.map(w => `<option value="${w.id}" ${String(w.id) === String(state.warehouseFilter) ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}
-    </select>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="whFilter">
+        <option value="all">${esc(t('allWarehouses'))}</option>
+        ${warehouses.map(w => `<option value="${w.id}" ${String(w.id) === String(state.warehouseFilter) ? 'selected' : ''}>${esc(w.name)}</option>`).join('')}
+      </select>
+      <button type="button" class="btn btn-success" id="exportInvBtn">${esc(t('btnExportExcel'))}</button>
+    </div>
   `;
   $('#whFilter').onchange = e => { state.warehouseFilter = e.target.value; render(); };
 
@@ -854,6 +870,25 @@ function renderInventario() {
     const val = e.target.value.toLowerCase();
     clearTimeout(invSearchTimer);
     invSearchTimer = setTimeout(() => { state.search = val; render(); const el = $('#invSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 120);
+  };
+  $('#exportInvBtn').onclick = () => {
+    const header = ['Magazzino', 'Codice', 'Rack', 'Vino', 'Produttore', 'Annata', 'Quantita', 'Costo EUR', 'Valore Costo EUR', 'Prezzo Carta EUR', 'Valore Carta EUR'];
+    const csvLines = [header.join(';')];
+    for (const r of rows) {
+      const q = Number(r.quantity || 0);
+      const c = Number(r.cost_price || 0);
+      const s = Number(r.sell_price || 0);
+      csvLines.push([
+        r.warehouse_name, r.code, r.rack_number || '', r.wine_name, r.producer_name || '', r.vintage || 'NV',
+        q, c.toFixed(2), (q * c).toFixed(2), s.toFixed(2), (q * s).toFixed(2)
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+    }
+    const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kevman_vino_inventario_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    flash('Backup Excel/CSV scaricato!');
   };
   for (const b of $$('.adj-btn')) {
     b.onclick = async () => {
@@ -1178,6 +1213,140 @@ function renderImporta() {
   };
 }
 
+function renderAuditLog() {
+  const logs = state.data.audit_logs || [];
+  $('#pageTitle').textContent = t('navAudit');
+  $('#breadcrumb').textContent = `Home > ${t('secAttivita')} > ${t('navAudit')}`;
+  $('#pageActions').innerHTML = '';
+
+  $('#viewRoot').innerHTML = `
+    <div class="box">
+      <div class="box-header">
+        <h2 class="box-title">${esc(t('navAudit'))} (${logs.length})</h2>
+      </div>
+      <div class="box-body">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(t('navAudit'))}">
+          <table class="data-table">
+            <thead>
+              <tr><th>Data / Ora (UTC)</th><th>Utente</th><th>Azione</th><th>Endpoint</th><th>Dettaglio</th></tr>
+            </thead>
+            <tbody>
+              ${logs.length ? logs.map(l => `
+                <tr>
+                  <td data-label="Data">${esc((l.ts || '').replace('T', ' ').slice(0, 19))}</td>
+                  <td data-label="Utente"><span class="pill pill-wine">${esc(l.user || 'Staff')}</span></td>
+                  <td data-label="Azione"><strong>${esc(l.method)}</strong></td>
+                  <td data-label="Endpoint"><code>${esc(l.path)}</code></td>
+                  <td data-label="Dettaglio">${esc(l.summary || '-')}</td>
+                </tr>`).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">Nessuna operazione registrata ancora. Le modifiche a scorte, prezzi e movimenti appariranno qui in tempo reale.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderTermini() {
+  const { company } = state.data;
+  const hotel = esc(company?.hotel_name || 'Hotel Partner');
+  const vat = esc(company?.vat_number || '________________');
+  const addr = esc(company?.address || 'Alto Adige / Südtirol, Italia');
+  const today = new Date().toLocaleDateString(state.lang === 'de' ? 'de-DE' : (state.lang === 'en' ? 'en-GB' : 'it-IT'));
+
+  $('#pageTitle').textContent = t('navTermini');
+  $('#breadcrumb').textContent = `Home > ${t('secAttivita')} > ${t('navTermini')}`;
+  $('#pageActions').innerHTML = `<button type="button" class="btn btn-wine no-print" onclick="window.print()">${esc(t('btnPrint'))}</button>`;
+
+  const docs = {
+    it: {
+      title: 'TERMINI E CONDIZIONI & CONTRATTO DI LICENZA (36 MESI)',
+      sub: 'Kevman Vino — Piattaforma Cloud Gestione Cantina & Carta Vini Digitale iPad',
+      clauses: [
+        ['1. Oggetto del Servizio', `Kevman Vino fornisce alla struttura <strong>${hotel}</strong> una licenza d'uso cloud per la gestione completa della cantina vini: inventario multi-magazzino, movimenti di carico/scarico mescita, gestione listini e margini, registro attività staff, esportazione contabile Excel/CSV e Carta Vini Digitale per iPad (con sincronizzazione automatica delle giacenze e interfaccia IT / DE / EN).`],
+        ['2. Durata Minima di 3 Anni (36 Mesi) & Prezzo Bloccato', 'Il presente contratto ha una <strong>durata minima garantita di 36 (trentasei) mesi</strong> dalla data di attivazione. Il canone annuale concordato rimane <strong>bloccato senza aumenti</strong> per l\'intera durata dei 3 anni. Alla scadenza, il contratto si rinnova automaticamente di 12 mesi salvo disdetta scritta inviata almeno 60 giorni prima della scadenza.'],
+        ['3. Continuità Operativa, Backup & Supporto Alto Adige', 'Il servizio include hosting cloud ad alta affidabilità (SLA target 99,5%), backup automatici del database, funzionamento offline-resilient sui tablet iPad di sala in caso di brevi interruzioni Wi-Fi, configurazione iniziale del catalogo vini e supporto tecnico prioritario per il team di sala e sommelier.'],
+        ['4. Proprietà dei Dati & Conformità GDPR (UE 2016/679)', `Tutti i dati inseriti (catalogo vini, fornitori, prezzi, giacenze e movimenti) restano di <strong>esclusiva proprietà di ${hotel}</strong>. Il Cliente può esportare in qualsiasi momento l'intero inventario in formato Excel/CSV. I dati sono trattati nel pieno rispetto del Regolamento Europeo GDPR.`],
+        ['5. Licenza d\'Uso & Proprietà Intellettuale', 'La licenza è valida per la singola struttura ricettiva indicata (inclusi tutti gli iPad di sala e gli account staff della struttura). È vietata la rivendita, cessione a terzi o copia non autorizzata del software Kevman Vino.'],
+        ['6. Legge Applicabile & Foro Competente', 'Il presente accordo è regolato dalla legge italiana. Per ogni eventuale controversia relativa all\'interpretazione o esecuzione del contratto è competente in via esclusiva il <strong>Foro di Bolzano (Alto Adige)</strong>.'],
+      ],
+      sigProvider: 'Fornitore — Kevman Vino',
+      sigClient: `Cliente — ${hotel}`,
+      dateLabel: 'Luogo e Data:',
+      note: 'Nota: Documento commerciale standard predisposto per accordi B2B nel settore alberghiero. Si consiglia la revisione finale con il proprio consulente legale/commercialista prima della firma definitiva.'
+    },
+    de: {
+      title: 'ALLGEMEINE GESCHÄFTSBEDINGUNGEN & 3-JAHRES-LIZENZVERTRAG',
+      sub: 'Kevman Vino — Cloud-Weinkellerverwaltung & Digitale iPad-Weinkarte (Südtirol)',
+      clauses: [
+        ['1. Vertragsgegenstand', `Kevman Vino stellt dem Betrieb <strong>${hotel}</strong> eine Cloud-Nutzungslizenz für die digitale Weinkellerverwaltung bereit: Multi-Lager-Inventar, Ein-/Ausgangsbewegungen (Ausschank/Mescita), Preis- & Margenverwaltung, Mitarbeiter-Aktivitätsprotokoll, Excel/CSV-Export sowie die digitale iPad-Weinkarte (mit automatischer Bestandssynchronisierung in DE / IT / EN).`],
+        ['2. Mindestlaufzeit von 3 Jahren (36 Monate) & Preisgarantie', 'Dieser Vertrag hat eine <strong>Mindestlaufzeit von 36 (sechsunddreißig) Monaten</strong> ab Aktivierungsdatum. Die vereinbarte Jahresgebühr bleibt über die gesamten 3 Jahre <strong>preisgarantiert</strong>. Nach Ablauf verlängert sich der Vertrag automatisch um jeweils 12 Monate, sofern er nicht mindestens 60 Tage vor Ablauf schriftlich gekündigt wird.'],
+        ['3. Betriebssicherheit, Backups & Südtirol-Support', 'Enthalten sind Cloud-Hosting mit hoher Verfügbarkeit (SLA-Ziel 99,5 %), automatische Datenbank-Backups, Offline-Cache auf den Restaurant-iPads bei kurzen WLAN-Ausfällen, Ersteinrichtung des Weinkatalogs sowie priorisierter technischer Support für Sommeliers und Servicepersonal.'],
+        ['4. Dateneigentum & DSGVO / GDPR (EU 2016/679)', `Sämtliche eingepflegten Daten (Weinkatalog, Produzenten, Preise, Bestände und Bewegungen) bleiben <strong>alleiniges Eigentum von ${hotel}</strong> und können jederzeit per 1-Klick als Excel/CSV exportiert werden. Die Verarbeitung erfolgt streng gemäß EU-DSGVO.`],
+        ['5. Nutzungsrechte & Geistiges Eigentum', 'Die Lizenz gilt für den genannten Hotel- bzw. Gastronomiebetrieb (inkl. aller Restaurant-iPads und Mitarbeiterzugänge). Eine Weitergabe, Unterlizenzierung oder Vervielfältigung der Software Kevman Vino an Dritte ist untersagt.'],
+        ['6. Anwendbares Recht & Gerichtsstand', 'Es gilt italienisches Recht. Ausschließlicher Gerichtsstand für sämtliche Streitigkeiten aus diesem Vertrag ist <strong>Bozen (Südtirol)</strong>.'],
+      ],
+      sigProvider: 'Anbieter — Kevman Vino',
+      sigClient: `Kunde — ${hotel}`,
+      dateLabel: 'Ort und Datum:',
+      note: 'Hinweis: Standardisierte B2B-Vertragsvorlage für die Hotellerie. Eine abschließende rechtliche Prüfung durch einen lokalen Rechts- oder Steuerberater vor Unterzeichnung wird empfohlen.'
+    },
+    en: {
+      title: 'TERMS & CONDITIONS & 3-YEAR SERVICE AGREEMENT (36 MONTHS)',
+      sub: 'Kevman Vino — Cloud Wine Cellar Management & Digital iPad Wine List',
+      clauses: [
+        ['1. Scope of Service', `Kevman Vino grants <strong>${hotel}</strong> a cloud software license for complete cellar and beverage operations: multi-warehouse inventory, stock movements (by-the-glass & bottle pours), price & margin controls, staff activity audit trail, Excel/CSV accounting export, and the guest-facing iPad Digital Wine List (auto-synced with live stock in IT / DE / EN).`],
+        ['2. 3-Year Minimum Term (36 Months) & Price Lock', 'This agreement carries a <strong>minimum commitment of 36 (thirty-six) months</strong> from the activation date. The agreed annual subscription fee is <strong>price-locked for the full 3-year period</strong>. After 36 months, the contract renews automatically for 12-month periods unless written notice is provided at least 60 days prior to renewal.'],
+        ['3. Uptime SLA, Cloud Backups & Priority Support', 'The service includes high-availability cloud hosting (99.5% uptime target), automated database backups, offline-resilient caching on restaurant iPads during brief Wi-Fi drops, initial wine list onboarding, and priority hospitality support for sommeliers and management.'],
+        ['4. Data Ownership & EU GDPR Compliance', `All wine catalog records, pricing, stock levels, and movement histories remain the <strong>exclusive property of ${hotel}</strong>. Full inventory backups can be exported to Excel/CSV at any time. All data is processed in compliance with EU GDPR (Regulation 2016/679).`],
+        ['5. License Scope & Intellectual Property', 'The license covers a single hotel/restaurant property (including all guest iPads and staff logins at that venue). Unauthorized resale, sublicensing, or copying of Kevman Vino is prohibited.'],
+        ['6. Governing Law & Jurisdiction', 'This agreement is governed by Italian law. Any dispute arising out of or relating to this contract shall be subject to the exclusive jurisdiction of the <strong>Court of Bolzano / Bozen (South Tyrol, Italy)</strong>.'],
+      ],
+      sigProvider: 'Provider — Kevman Vino',
+      sigClient: `Client — ${hotel}`,
+      dateLabel: 'Place & Date:',
+      note: 'Note: Standard B2B hospitality SaaS template. We recommend final review by local Italian/South Tyrol legal counsel prior to execution.'
+    }
+  };
+
+  const d = docs[state.lang] || docs.it;
+
+  $('#viewRoot').innerHTML = `
+    <div class="carta-sheet" style="max-width:900px;margin:0 auto;">
+      <div style="text-align:center;border-bottom:2px solid var(--brand-primary);padding-bottom:16px;margin-bottom:20px;">
+        <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--brand-gold);font-weight:700;">KEVMAN VINO • ALTO ADIGE / SÜDTIROL</div>
+        <h2 style="margin:6px 0 4px;color:var(--brand-primary);font-size:22px;">${d.title}</h2>
+        <div style="color:var(--text-muted);font-size:13.5px;">${d.sub}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;background:#FAF7F8;border:1px solid var(--border-color);border-radius:6px;padding:14px 16px;margin-bottom:20px;font-size:13.5px;">
+        <div><strong>Hotel / Client:</strong> ${hotel}<br><strong>Address:</strong> ${addr}</div>
+        <div><strong>VAT / P.IVA:</strong> ${vat}<br><strong>Term:</strong> 36 Months (3 Years) • ${today}</div>
+      </div>
+
+      ${d.clauses.map(([heading, body]) => `
+        <div style="margin-bottom:16px;">
+          <h3 style="margin:0 0 6px;color:var(--brand-primary);font-size:15.5px;">${heading}</h3>
+          <p style="margin:0;line-height:1.6;color:var(--text-main);font-size:14px;">${body}</p>
+        </div>
+      `).join('')}
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:34px;padding-top:20px;border-top:1px solid var(--border-color);">
+        <div>
+          <div style="font-weight:700;margin-bottom:44px;">${d.sigProvider}</div>
+          <div style="border-top:1px solid #888;padding-top:6px;font-size:12.5px;color:var(--text-muted);">${d.dateLabel} _______________________</div>
+        </div>
+        <div>
+          <div style="font-weight:700;margin-bottom:44px;">${d.sigClient}</div>
+          <div style="border-top:1px solid #888;padding-top:6px;font-size:12.5px;color:var(--text-muted);">${d.dateLabel} _______________________</div>
+        </div>
+      </div>
+
+      <p style="margin-top:24px;font-size:12px;color:var(--text-muted);font-style:italic;">${d.note}</p>
+    </div>
+  `;
+}
+
 function render() {
   if (!state.data) return;
   applyLang();
@@ -1190,6 +1359,8 @@ function render() {
     case 'listino': return renderListino();
     case 'carte': return renderCarte();
     case 'importa': return renderImporta();
+    case 'audit': return renderAuditLog();
+    case 'termini': return renderTermini();
     case 'azienda':
     case 'produttori':
     case 'magazzini':
