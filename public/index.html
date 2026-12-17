@@ -195,9 +195,18 @@
           <label for="wAlcohol">Gradazione (%)</label>
           <input id="wAlcohol" name="alcohol" value="13.5%" placeholder="13.5%" />
         </div>
-        <div class="field">
-          <label for="wImage">Foto Bottiglia (URL)</label>
-          <input id="wImage" name="image_url" placeholder="https://..." />
+        <div class="field span-2">
+          <label for="wImage">Foto Bottiglia (URL o Upload)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="wImage" name="image_url" placeholder="https://... oppure carica una foto →" style="flex:1;min-width:180px;" />
+            <label for="wImageFile" class="btn btn-primary btn-sm" style="cursor:pointer;margin:0;white-space:nowrap;">📷 Carica Foto</label>
+            <input id="wImageFile" type="file" accept="image/*" hidden />
+            <button type="button" id="wImageClear" class="btn btn-secondary btn-sm" hidden>✕</button>
+          </div>
+          <div id="wImagePreviewWrap" hidden style="margin-top:8px;display:flex;align-items:center;gap:10px;">
+            <img id="wImagePreview" alt="Anteprima bottiglia" style="height:76px;width:auto;max-width:120px;object-fit:contain;border:1px solid var(--border-color);border-radius:4px;background:#faf7f2;padding:3px;" />
+            <small id="wImageStatus" style="color:var(--text-muted);"></small>
+          </div>
         </div>
         <div class="field span-2">
           <label for="wTasting">Note di Degustazione (iPad)</label>
@@ -246,7 +255,7 @@
     </form>
   </dialog>
 
-  <script src="/auth.js?v=20261217c"></script>
-  <script type="module" src="/app.js?v=20261217c"></script>
+  <script src="/auth.js?v=20261217d"></script>
+  <script type="module" src="/app.js?v=20261217d"></script>
 </body>
 </html>

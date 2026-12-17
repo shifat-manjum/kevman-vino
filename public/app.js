@@ -1614,6 +1614,73 @@ function render() {
   }
 }
 
+// --- Bottle Photo Upload & Compression ---
+function updateWineImagePreview(src, statusText = '') {
+  const wrap = $('#wImagePreviewWrap');
+  const img = $('#wImagePreview');
+  const clearBtn = $('#wImageClear');
+  const statusEl = $('#wImageStatus');
+  if (src) {
+    img.src = src;
+    wrap.hidden = false;
+    wrap.style.display = 'flex';
+    clearBtn.hidden = false;
+    statusEl.textContent = statusText || (src.startsWith('data:') ? 'Foto caricata (compressa per iPad)' : 'Anteprima URL');
+  } else {
+    img.removeAttribute('src');
+    wrap.hidden = true;
+    wrap.style.display = 'none';
+    clearBtn.hidden = true;
+    statusEl.textContent = '';
+  }
+}
+
+function compressImageToDataUrl(file, maxDim = 480, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FAF7F2';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+$('#wImageFile').onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const dataUrl = await compressImageToDataUrl(file);
+    $('#wImage').value = dataUrl;
+    const kb = Math.round((dataUrl.length * 3) / 4 / 1024);
+    updateWineImagePreview(dataUrl, `Foto pronta (${kb} KB)`);
+  } catch {
+    flash('Errore nel caricamento della foto.');
+  }
+  e.target.value = '';
+};
+
+$('#wImage').oninput = e => updateWineImagePreview(e.target.value.trim());
+$('#wImageClear').onclick = () => {
+  $('#wImage').value = '';
+  updateWineImagePreview('');
+};
+
 // --- Modals ---
 function openWineModal(wine = null) {
   const form = $('#wineForm');
@@ -1642,6 +1709,7 @@ function openWineModal(wine = null) {
     form.tasting_notes.value = wine.tasting_notes || '';
     form.pairings.value = wine.pairings || '';
   }
+  updateWineImagePreview(form.image_url.value.trim());
   $('#wineDialog').showModal();
 }
 
