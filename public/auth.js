@@ -2,6 +2,14 @@
   const SESSION_KEY = 'kevman_staff_session_v2';
   const nameEl = document.getElementById('currentUserName');
   const pillEl = document.getElementById('userPill');
+  const isSandbox = new URLSearchParams(location.search).get('sandbox') === '1';
+
+  if (isSandbox) {
+    if (nameEl) nameEl.textContent = 'Demo Hotel';
+    const ipadLink = document.querySelector('a[href="/ipad"]');
+    if (ipadLink) ipadLink.href = '/ipad?sandbox=1';
+    return;
+  }
 
   const existing = localStorage.getItem(SESSION_KEY);
   if (existing) {
@@ -46,7 +54,9 @@
         <input id="kvPass" type="password" placeholder="Enter password" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;" />
       </div>
       <button id="kvLoginBtn" style="width:100%;padding:11px;border:none;border-radius:8px;background:#4B1220;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Sign In</button>
-      <p style="margin:10px 0 0;font-size:11px;color:#64748b;text-align:center;">Users: <strong>kevin</strong> (kevin2027) &bull; <strong>manjum</strong> (miramonti2027)</p>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;text-align:center;">
+        <a href="/app?sandbox=1" style="font-size:12.5px;font-weight:600;color:#6B1D2F;text-decoration:none;">🧪 Try Empty Hotel Sandbox (Add Your Own Wines) →</a>
+      </div>
     </div>
   `;
 

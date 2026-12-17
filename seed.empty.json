@@ -1,0 +1,27 @@
+{
+  "company_settings": [
+    {
+      "id": 1,
+      "hotel_name": "Your Hotel Name",
+      "company_code": "1001",
+      "vat_number": "",
+      "address": "Alto Adige / Südtirol, Italia",
+      "currency": "EUR"
+    }
+  ],
+  "warehouses": [
+    { "id": 1, "code": "CANTINA", "name": "cantina", "location": "Main Cellar", "notes": "Primary wine cellar" },
+    { "id": 2, "code": "BAR", "name": "bar", "location": "Bar / Lounge", "notes": "By-the-glass fridge" }
+  ],
+  "producers": [],
+  "allergens": [
+    { "id": 1, "code": "SO2", "name_it": "Solfiti", "name_en": "Sulfites / Sulfite" },
+    { "id": 2, "code": "EGG", "name_it": "Uova e derivati", "name_en": "Egg / Ei" },
+    { "id": 3, "code": "MILK", "name_it": "Latte e derivati", "name_en": "Milk / Milch" },
+    { "id": 4, "code": "FISH", "name_it": "Pesce (colla di pesce)", "name_en": "Fish / Fisch" }
+  ],
+  "wines": [],
+  "inventory": [],
+  "movements": [],
+  "movement_items": []
+}

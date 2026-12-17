@@ -384,14 +384,27 @@ function render() {
 }
 
 const IPAD_CACHE_KEY = 'kevman_ipad_cache_v1';
+const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1';
 
 function applyMenuData(data) {
   state.wines = (data.wines || []).filter(w => w.active_on_list !== 0 && Number(w.total_stock) > 0);
   state.producers = (data.producers || []).sort((a, b) => a.name.localeCompare(b.name));
+  if (IS_SANDBOX && data.company?.hotel_name) {
+    document.title = `${data.company.hotel_name} — Kevman Vino`;
+    document.querySelectorAll('svg text').forEach(el => { el.textContent = data.company.hotel_name.toUpperCase().slice(0, 18); });
+  }
   render();
 }
 
 async function init() {
+  if (IS_SANDBOX) {
+    try {
+      const sdb = JSON.parse(localStorage.getItem('kevman_sandbox_db_v1') || '{}');
+      applyMenuData(sdb);
+      return;
+    } catch {}
+  }
+
   // 1. Instant render from local cache (0ms wait on iPad)
   try {
     const cached = localStorage.getItem(IPAD_CACHE_KEY);

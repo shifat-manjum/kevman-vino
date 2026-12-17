@@ -87,7 +87,8 @@ async function ensureSeeded(db) {
   const count = await db.collection('wines').countDocuments();
   if (count > 0) return;
 
-  const seedPath = path.join(__dirname, '..', 'seed.json');
+  const seedFile = process.env.SEED_MODE === 'empty' ? 'seed.empty.json' : 'seed.json';
+  const seedPath = path.join(__dirname, '..', seedFile);
   if (!fs.existsSync(seedPath)) return;
   const seed = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
 

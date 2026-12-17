@@ -478,7 +478,187 @@ function money(n) {
   return `€ ${Number(n || 0).toFixed(2)}`;
 }
 
+const IS_SANDBOX = new URLSearchParams(location.search).get('sandbox') === '1';
+const SANDBOX_KEY = 'kevman_sandbox_db_v1';
+
+function createEmptySandbox() {
+  return {
+    company: { id: 1, hotel_name: 'Your Hotel Name', company_code: '1001', vat_number: '', address: 'Alto Adige / Südtirol, Italia', currency: 'EUR' },
+    warehouses: [
+      { id: 1, code: 'CANTINA', name: 'cantina', location: 'Main Cellar', notes: '' },
+      { id: 2, code: 'BAR', name: 'bar', location: 'Bar / Lounge', notes: '' },
+    ],
+    producers: [],
+    allergens: [
+      { id: 1, code: 'SO2', name_it: 'Solfiti', name_en: 'Sulfites' },
+      { id: 2, code: 'EGG', name_it: 'Uova', name_en: 'Egg' },
+      { id: 3, code: 'MILK', name_it: 'Latte', name_en: 'Milk' },
+    ],
+    wines: [],
+    inventory: [],
+    movements: [],
+    audit_logs: [],
+    leads: [],
+    _seq: 10,
+  };
+}
+
+function getSandboxDb() {
+  try {
+    const raw = localStorage.getItem(SANDBOX_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  const fresh = createEmptySandbox();
+  localStorage.setItem(SANDBOX_KEY, JSON.stringify(fresh));
+  return fresh;
+}
+
+function saveSandboxDb(sdb) {
+  // Recompute total_stock & producer_name for every wine
+  const pMap = Object.fromEntries(sdb.producers.map(p => [p.id, p.name]));
+  const whMap = Object.fromEntries(sdb.warehouses.map(w => [w.id, w.name]));
+  for (const w of sdb.wines) {
+    w.producer_name = pMap[w.producer_id] || w.producer_name || '';
+    w.total_stock = sdb.inventory.filter(i => i.wine_id === w.id).reduce((s, i) => s + Number(i.quantity || 0), 0);
+  }
+  const wMap = Object.fromEntries(sdb.wines.map(w => [w.id, w]));
+  sdb.inventory = sdb.inventory
+    .filter(i => whMap[i.warehouse_id] && wMap[i.wine_id])
+    .map(i => {
+      const w = wMap[i.wine_id];
+      return { ...i, warehouse_name: whMap[i.warehouse_id], code: w.code, rack_number: w.rack_number || '', wine_name: w.name, vintage: w.vintage, category: w.category, cost_price: w.cost_price, sell_price: w.sell_price, min_stock: w.min_stock, producer_name: w.producer_name };
+    });
+  for (const m of sdb.movements) {
+    m.warehouse_name = whMap[m.warehouse_id] || '';
+    m.items = m.items || [];
+    m.items_count = m.items.length;
+    m.total_qty = m.items.reduce((s, it) => s + Number(it.quantity || 0), 0);
+  }
+  localStorage.setItem(SANDBOX_KEY, JSON.stringify(sdb));
+}
+
+function sandboxApi(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const b = options.body ? JSON.parse(options.body) : {};
+  const sdb = getSandboxDb();
+  const next = () => ++sdb._seq;
+
+  if (method === 'GET' && url === '/api/bootstrap') return sdb;
+  if (method !== 'GET') {
+    sdb.audit_logs.unshift({ ts: new Date().toISOString(), user: 'Demo Hotel', method, path: url, summary: b.name || b.causale || b.hotel_name || '' });
+  }
+  if (method === 'PUT' && url === '/api/company') { Object.assign(sdb.company, b); saveSandboxDb(sdb); return { ok: true }; }
+  if (method === 'POST' && url === '/api/warehouses') { const id = next(); sdb.warehouses.push({ id, code: (b.code || b.name || 'WH').toUpperCase().slice(0, 12), name: b.name, location: b.location || '', notes: '' }); saveSandboxDb(sdb); return { id }; }
+  if (method === 'DELETE' && /^\/api\/warehouses\/\d+$/.test(url)) { const id = Number(url.split('/').pop()); sdb.warehouses = sdb.warehouses.filter(x => x.id !== id); saveSandboxDb(sdb); return { ok: true }; }
+  if (method === 'POST' && url === '/api/producers') { const id = next(); sdb.producers.push({ id, name: b.name, region: b.region || '', country: b.country || 'Italia' }); saveSandboxDb(sdb); return { id }; }
+  if (method === 'DELETE' && /^\/api\/producers\/\d+$/.test(url)) { const id = Number(url.split('/').pop()); sdb.producers = sdb.producers.filter(x => x.id !== id); saveSandboxDb(sdb); return { ok: true }; }
+  if (method === 'POST' && url === '/api/allergens') { const id = next(); sdb.allergens.push({ id, code: String(b.code || '').toUpperCase(), name_it: b.name_it, name_en: b.name_en || b.name_it }); saveSandboxDb(sdb); return { id }; }
+  if (method === 'DELETE' && /^\/api\/allergens\/\d+$/.test(url)) { const id = Number(url.split('/').pop()); sdb.allergens = sdb.allergens.filter(x => x.id !== id); saveSandboxDb(sdb); return { ok: true }; }
+  if (method === 'POST' && url === '/api/wines') {
+    let producerId = null;
+    if (b.producer_name) {
+      let p = sdb.producers.find(x => x.name.toLowerCase() === b.producer_name.trim().toLowerCase());
+      if (!p) { p = { id: next(), name: b.producer_name.trim(), region: b.region || '', country: 'Italia' }; sdb.producers.push(p); }
+      producerId = p.id;
+    }
+    const id = next();
+    sdb.wines.push({ id, code: b.code || `VIN-${id}`, barcode: b.barcode || '', rack_number: b.rack_number || '', name: b.name, producer_id: producerId, vintage: b.vintage || '', category: b.category || 'Rosso', format_ml: Number(b.format_ml || 750), region: b.region || '', grape: b.grape || '', alcohol: b.alcohol || '13.5%', tasting_notes: b.tasting_notes || '', pairings: b.pairings || '', image_url: b.image_url || '', cost_price: Number(b.cost_price || 0), sell_price: Number(b.sell_price || 0), glass_price: Number(b.glass_price || 0), allergens: b.allergens || 'Solfiti', min_stock: Number(b.min_stock ?? 3), active_on_list: 1, notes: b.notes || '' });
+    const qty = Number(b.initial_qty || 0);
+    if (qty > 0 && sdb.warehouses[0]) sdb.inventory.push({ warehouse_id: sdb.warehouses[0].id, wine_id: id, quantity: qty });
+    saveSandboxDb(sdb);
+    return { id };
+  }
+  if (method === 'PUT' && /^\/api\/wines\/\d+$/.test(url)) {
+    const id = Number(url.split('/').pop());
+    const w = sdb.wines.find(x => x.id === id);
+    if (w) Object.assign(w, b, { cost_price: Number(b.cost_price || 0), sell_price: Number(b.sell_price || 0), glass_price: Number(b.glass_price || 0), min_stock: Number(b.min_stock ?? 3) });
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'DELETE' && /^\/api\/wines\/\d+$/.test(url)) {
+    const id = Number(url.split('/').pop());
+    sdb.wines = sdb.wines.filter(x => x.id !== id);
+    sdb.inventory = sdb.inventory.filter(x => x.wine_id !== id);
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'POST' && url === '/api/inventory/adjust') {
+    const whId = Number(b.warehouse_id), wineId = Number(b.wine_id), delta = Number(b.delta || 0);
+    let row = sdb.inventory.find(x => x.warehouse_id === whId && x.wine_id === wineId);
+    if (!row) sdb.inventory.push({ warehouse_id: whId, wine_id: wineId, quantity: Math.max(0, delta) });
+    else row.quantity = Math.max(0, Number(row.quantity) + delta);
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'POST' && url === '/api/movements') {
+    const id = next();
+    const number = sdb.movements.length ? Math.max(...sdb.movements.map(m => m.number)) + 1 : 1;
+    sdb.movements.unshift({ id, number, causale: b.causale || 'scarico mescita', warehouse_id: Number(b.warehouse_id || sdb.warehouses[0]?.id || 1), date: b.date || new Date().toISOString().slice(0, 10), note: b.note || '', status: 'draft', items: [] });
+    saveSandboxDb(sdb);
+    return { id, number };
+  }
+  if (method === 'PUT' && /^\/api\/movements\/\d+$/.test(url)) {
+    const id = Number(url.split('/').pop());
+    const mv = sdb.movements.find(m => m.id === id);
+    if (mv) Object.assign(mv, { causale: b.causale, warehouse_id: Number(b.warehouse_id), date: b.date, note: b.note || '' });
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'POST' && /^\/api\/movements\/\d+\/items$/.test(url)) {
+    const id = Number(url.split('/')[3]);
+    const mv = sdb.movements.find(m => m.id === id);
+    const wine = sdb.wines.find(w => w.id === Number(b.wine_id));
+    if (mv && wine) {
+      mv.items.push({ id: next(), movement_id: id, line_no: mv.items.length + 1, item_type: b.item_type || 'Articolo', wine_id: wine.id, code: wine.code, description: `${wine.name} (${wine.vintage || 'NV'})`, quantity: Number(b.quantity || 1) });
+    }
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'DELETE' && /^\/api\/movements\/\d+\/items\/\d+$/.test(url)) {
+    const parts = url.split('/');
+    const mv = sdb.movements.find(m => m.id === Number(parts[3]));
+    if (mv) mv.items = mv.items.filter(it => it.id !== Number(parts[5]));
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'POST' && /^\/api\/movements\/\d+\/confirm$/.test(url)) {
+    const id = Number(url.split('/')[3]);
+    const mv = sdb.movements.find(m => m.id === id);
+    if (mv && mv.status !== 'confirmed') {
+      const sign = mv.causale.toLowerCase().includes('scarico') ? -1 : 1;
+      for (const it of mv.items) {
+        let row = sdb.inventory.find(x => x.warehouse_id === mv.warehouse_id && x.wine_id === it.wine_id);
+        if (!row) sdb.inventory.push({ warehouse_id: mv.warehouse_id, wine_id: it.wine_id, quantity: Math.max(0, it.quantity * sign) });
+        else row.quantity = Math.max(0, Number(row.quantity) + it.quantity * sign);
+      }
+      mv.status = 'confirmed';
+    }
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'DELETE' && /^\/api\/movements\/\d+$/.test(url)) {
+    const id = Number(url.split('/').pop());
+    sdb.movements = sdb.movements.filter(m => m.id !== id);
+    saveSandboxDb(sdb);
+    return { ok: true };
+  }
+  if (method === 'POST' && url === '/api/import') {
+    const rows = Array.isArray(b.rows) ? b.rows : [];
+    const whId = Number(b.warehouse_id || sdb.warehouses[0]?.id || 1);
+    let imported = 0;
+    for (const r of rows) {
+      const name = String(r.name || r.nome || r.descrizione || '').trim();
+      if (!name) continue;
+      sandboxApi('/api/wines', { method: 'POST', body: JSON.stringify({ code: r.code || r.codice, name, producer_name: r.producer || r.produttore || '', vintage: r.vintage || r.annata || '', category: r.category || r.categoria || 'Rosso', region: r.region || r.regione || '', grape: r.grape || r.uvaggio || '', cost_price: r.cost_price || r.costo || 0, sell_price: r.sell_price || r.prezzo || 0, glass_price: r.glass_price || r.mescita || 0, initial_qty: r.quantity || r.quantita || 6, warehouse_id: whId }) });
+      imported++;
+    }
+    return { imported };
+  }
+  return { ok: true };
+}
+
 async function api(url, options = {}) {
+  if (IS_SANDBOX) return sandboxApi(url, options);
   const userName = ($('#currentUserName')?.textContent || 'Staff').trim();
   const res = await fetch(url, {
     headers: { 'Content-Type': 'application/json', 'X-Kevman-User': userName },
@@ -1518,5 +1698,25 @@ $('#quickPourBtn').onclick = async () => {
   setRoute('movimenti');
   await loadData();
 };
+
+if (IS_SANDBOX) {
+  state.route = 'articoli';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'background:#FEF3C7;border:1px solid #D4AF37;color:#451A03;padding:10px 14px;border-radius:6px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;';
+  bar.innerHTML = `
+    <span><strong>🧪 Empty Hotel Sandbox</strong> — Try adding your own hotel wines &amp; CSV list privately (saved in your browser).</span>
+    <span style="display:flex;gap:8px;">
+      <a href="/ipad?sandbox=1" target="_blank" class="btn btn-sm btn-wine">📱 Preview My iPad List</a>
+      <button type="button" class="btn btn-sm btn-secondary" id="resetSandboxBtn">🔄 Reset Empty</button>
+    </span>
+  `;
+  const main = document.querySelector('.main-content');
+  if (main) main.insertBefore(bar, main.firstChild);
+  bar.querySelector('#resetSandboxBtn').onclick = () => {
+    localStorage.removeItem(SANDBOX_KEY);
+    loadData();
+    flash('Sandbox reset to empty!');
+  };
+}
 
 loadData(true);

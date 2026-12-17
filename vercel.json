@@ -3,7 +3,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "seed.json"
+      "includeFiles": "{seed.json,seed.empty.json}"
     }
   },
   "headers": [
