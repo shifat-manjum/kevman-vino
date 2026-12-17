@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kevman Vino — Digital Wine Cellar &amp; iPad Wine List for Hotels</title>
+  <meta name="description" content="Kevman Vino: Cloud wine cellar management, staff audit log, and luxury iPad digital wine list for hotels and fine dining in South Tyrol &amp; Italy." />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --wine: #6B1D2F;
+      --wine-dark: #47101E;
+      --espresso: #171214;
+      --gold: #D4AF37;
+      --ivory: #FAF8F4;
+      --card: #FFFFFF;
+      --ink: #221D1F;
+      --muted: #665E61;
+      --border: #E6DFD7;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      background: var(--ivory);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(23, 18, 20, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 20px;
+    }
+    .brand span { color: var(--gold); font-weight: 300; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: #DDD5D8;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 0;
+      color: #CFC7CA;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--wine); color: #fff; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14.5px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 0;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--wine); color: #fff; }
+    .btn-gold { background: var(--gold); color: #1E1517; }
+    .btn-outline-light { background: transparent; border: 1px solid rgba(255,255,255,0.38); color: #fff; }
+    .btn-outline-dark { background: transparent; border: 1px solid var(--wine); color: var(--wine); }
+    .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at top right, #5F182A 0%, var(--espresso) 68%);
+      color: #fff;
+      padding: 72px 22px 84px;
+      border-bottom: 3px solid var(--gold);
+    }
+    .hero-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 4.4vw, 50px);
+      line-height: 1.14;
+      font-weight: 500;
+    }
+    .hero p {
+      margin: 0 0 28px;
+      font-size: 17px;
+      color: #DFD7DA;
+      max-width: 560px;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    .trust-strip {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      color: #C9BFC3;
+    }
+
+    /* Visual Showcase Card */
+    .preview-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+    .preview-kpis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .p-kpi {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .p-kpi small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); }
+    .p-kpi strong { display: block; font-size: 22px; margin-top: 4px; color: #fff; }
+    .preview-ipad {
+      background: #FAF9F6;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 2px solid #2C2528;
+    }
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #EAE4DC;
+      font-size: 13.5px;
+    }
+    .preview-row:last-child { border-bottom: 0; }
+
+    /* Sections */
+    .section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 72px 22px;
+    }
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 44px;
+    }
+    .sec-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3vw, 36px);
+      color: var(--wine);
+      font-weight: 500;
+    }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    /* Features Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--wine);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(45, 20, 26, 0.05);
+    }
+    .feat-ico { font-size: 28px; margin-bottom: 10px; }
+    .feat-card h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); }
+    .feat-card p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    /* Pricing Grid */
+    .pricing-wrap {
+      background: #F3EEE8;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    .tier {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    }
+    .tier.featured {
+      border: 2px solid var(--wine);
+      box-shadow: 0 16px 40px rgba(107, 29, 47, 0.16);
+    }
+    .tier-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--gold);
+      color: #1E1517;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .tier-name { font-size: 24px; color: var(--wine); margin: 0; }
+    .tier-sub { font-size: 13.5px; color: var(--muted); margin: 4px 0 18px; }
+    .tier-price { font-size: 38px; font-weight: 700; color: var(--ink); }
+    .tier-price span { font-size: 15px; font-weight: 400; color: var(--muted); }
+    .tier-setup { font-size: 13px; color: var(--muted); margin: 4px 0 20px; }
+    .tier ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 24px;
+      flex: 1;
+    }
+    .tier li {
+      padding: 7px 0;
+      border-bottom: 1px dashed #ECE6DF;
+      font-size: 14px;
+    }
+    .tier li::before { content: "✓ "; color: var(--wine); font-weight: 700; }
+
+    /* Lead Form Section */
+    .demo-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--wine);
+      border-radius: 16px;
+      padding: 36px;
+      max-width: 820px;
+      margin: 0 auto;
+      box-shadow: 0 14px 40px rgba(40, 16, 22, 0.08);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.span-2 { grid-column: span 2; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .field input, .field select, .field textarea {
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid #D3CBC2;
+      border-radius: 8px;
+      background: #FDFCFA;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid rgba(107, 29, 47, 0.25);
+      border-color: var(--wine);
+    }
+    .success-box {
+      background: #E8F7EE;
+      border: 1px solid #16A34A;
+      color: #14532D;
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-top: 16px;
+      font-weight: 600;
+    }
+
+    footer {
+      background: var(--espresso);
+      color: #B8AFB2;
+      padding: 34px 22px;
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.span-2 { grid-column: span 1; }
+      .demo-box { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="7" fill="#4B1220" stroke="#D4AF37" stroke-width="1.5"/>
+          <path d="M13 8h4v5l2 3v12h-8V16l2-3V8z" fill="#fff"/>
+          <path d="M22 14h6v3c0 2.5-1.5 4.2-3 4.5V26h2v2h-6v-2h2v-4.5c-1.5-.3-3-2-3-4.5v-3z" fill="#D4AF37"/>
+        </svg>
+        <strong>kevman</strong><span>vino</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Funktionen</a>
+        <a href="#pricing" data-i18n="navPricing">Preise</a>
+        <a href="#demo" data-i18n="navDemo">Gratis Demo</a>
+        <div class="lang-group">
+          <button type="button" class="lang-btn" data-lang="de">DE</button>
+          <button type="button" class="lang-btn" data-lang="it">IT</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="/app" class="btn btn-outline-light btn-sm" data-i18n="btnLogin">Client Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">ALTO ADIGE • SÜDTIROL • HOSPITALITY WINE INTELLIGENCE</div>
+        <h1 class="serif" data-i18n="heroTitle">Der digitale Weinkeller &amp; die iPad-Weinkarte für anspruchsvolle Hotels.</h1>
+        <p data-i18n="heroSub">Kontrollieren Sie Ihren Weinkeller in Echtzeit, vermeiden Sie ausverkaufte Flaschen am Tisch und begeistern Sie Ihre Gäste mit einer eleganten iPad-Weinkarte in DE, IT &amp; EN.</p>
+        <div class="hero-ctas">
+          <a href="#demo" class="btn btn-gold" data-i18n="ctaDemo">Kostenlose 15-Min. Demo anfragen</a>
+          <a href="/ipad" target="_blank" class="btn btn-outline-light" data-i18n="ctaIpad">📱 Live iPad-Weinkarte testen</a>
+        </div>
+        <div class="trust-strip">
+          <span data-i18n="trust1">✓ 36 Monate Preisgarantie</span>
+          <span data-i18n="trust2">✓ Offline-sichere iPad App</span>
+          <span data-i18n="trust3">✓ EU-DSGVO &amp; Excel-Export</span>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-kpis">
+          <div class="p-kpi"><small>Cellar Control</small><strong>100% Live Sync</strong></div>
+          <div class="p-kpi"><small>Guest Experience</small><strong>DE • IT • EN</strong></div>
+        </div>
+        <div class="preview-ipad">
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#6B1D2F;font-weight:700;margin-bottom:8px;">iPad Digital Wine List Preview</div>
+          <div class="preview-row"><span>🍷 Bollinger Special Cuvée Brut</span><strong>€ 21,00</strong></div>
+          <div class="preview-row"><span>🥂 Chardonnay Riserva Vigna Au 2020</span><strong>€ 24,00</strong></div>
+          <div class="preview-row"><span>🍇 Pinot Nero Riserva Sepp Hanni 2019</span><strong>€ 24,00</strong></div>
+          <div class="preview-row"><span>✨ Auto-Hide Out of Stock (Qty = 0)</span><strong style="color:#15803D;">ACTIVE</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="sec-head">
+      <h2 class="serif" data-i18n="featTitle">Gebaut für Hoteliers, Sommeliers &amp; Service-Teams</h2>
+      <p data-i18n="featSub">Alles, was Ihr Hotel für einen profitablen, fehlerfreien Weinkeller braucht—ohne komplizierte Alt-Software.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-ico">📱</div><h3 data-i18n="f1t">Digitale iPad-Weinkarte (PWA)</h3><p data-i18n="f1d">Gäste entdecken Weine nach Glas, Typologie, Region, Produzent oder Rebsorte in DE/IT/EN. Funktioniert auch bei kurzem WLAN-Ausfall.</p></div>
+      <div class="feat-card"><div class="feat-ico">🏛️</div><h3 data-i18n="f2t">Multi-Lager &amp; Ausschank-Kontrolle</h3><p data-i18n="f2d">Verwalten Sie Weinkeller, Bar, Stube und Restaurant getrennt. Jede Bewegung aktualisiert automatisch alle iPads.</p></div>
+      <div class="feat-card"><div class="feat-ico">🛡️</div><h3 data-i18n="f3t">Mitarbeiter-Aktivitätsprotokoll</h3><p data-i18n="f3d">Volle Transparenz für den Hotelinhaber: Jede Bestands- und Preisänderung wird mit Benutzername und Zeitstempel protokolliert.</p></div>
+      <div class="feat-card"><div class="feat-ico">📊</div><h3 data-i18n="f4t">1-Klick Excel-Export für Steuerberater</h3><p data-i18n="f4d">Exportieren Sie jederzeit den gesamten Kellerbestand inklusive Einkaufs- und Verkaufswert für Ihre Buchhaltung.</p></div>
+      <div class="feat-card"><div class="feat-ico">🔄</div><h3 data-i18n="f5t">Kostenlose Datenübernahme</h3><p data-i18n="f5d">Sie nutzen bereits Excel oder ein anderes Weinsystem? Wir importieren Ihren bestehenden Weinkatalog komplett für Sie.</p></div>
+      <div class="feat-card"><div class="feat-ico">🔒</div><h3 data-i18n="f6t">3-Jahres-Partnerschaft &amp; DSGVO</h3><p data-i18n="f6d">Planbare Fixkosten für 36 Monate, 100 % Dateneigentum beim Hotel und persönlicher Support vor Ort in Südtirol.</p></div>
+    </div>
+  </section>
+
+  <div class="pricing-wrap" id="pricing">
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="serif" data-i18n="priceTitle">Transparente Pakete für jedes Hotel</h2>
+        <p data-i18n="priceSub">36-Monate-Preisgarantie • Saisonale Hotel-Tarife auf Anfrage verfügbar.</p>
+      </div>
+      <div class="price-grid">
+        <div class="tier">
+          <h3 class="tier-name serif">Classico</h3>
+          <div class="tier-sub" data-i18n="t1sub">Ideal für Boutique-Hotels, Restaurants &amp; Vinotheken</div>
+          <div class="tier-price">€ 100 <span data-i18n="perMo">/ Monat + MwSt.</span></div>
+          <div class="tier-setup" data-i18n="t1setup">Einmalige Einrichtung: € 300</div>
+          <ul>
+            <li data-i18n="t1f1">Bis zu 1.500 Weinetiketten</li>
+            <li data-i18n="t1f2">2 Lagerorte (z.B. Keller &amp; Bar)</li>
+            <li data-i18n="t1f3">Bis zu 3 Mitarbeiter-Zugänge</li>
+            <li data-i18n="t1f4">Digitale iPad-Weinkarte (DE / IT / EN)</li>
+            <li data-i18n="t1f5">Excel/CSV Inventar- &amp; Bewertungs-Export</li>
+          </ul>
+          <a href="#demo" class="btn btn-outline-dark pick-plan" data-plan="Classico" data-i18n="btnChoose">Demo für Classico anfragen</a>
+        </div>
+
+        <div class="tier featured">
+          <div class="tier-badge" data-i18n="mostPopular">Empfohlen für Hotels</div>
+          <h3 class="tier-name serif">Riserva</h3>
+          <div class="tier-sub" data-i18n="t2sub">Für 4* &amp; 5* Hotels, Fine Dining &amp; strukturierte Weinkeller</div>
+          <div class="tier-price">€ 150 <span data-i18n="perMo">/ Monat + MwSt.</span></div>
+          <div class="tier-setup" data-i18n="t2setup">Einmalige Einrichtung: € 500</div>
+          <ul>
+            <li data-i18n="t2f1">Unbegrenzte Weinetiketten &amp; Jahrgänge</li>
+            <li data-i18n="t2f2">Bis zu 5 Lagerorte &amp; 10 Mitarbeiter-Zugänge</li>
+            <li data-i18n="t2f3">Unbegrenzte Restaurant-iPads mit Hotel-Logo</li>
+            <li data-i18n="t2f4">Mitarbeiter-Aktivitätsprotokoll (Audit Log)</li>
+            <li data-i18n="t2f5">Kostenlose Migration Ihrer bestehenden Weinkarte</li>
+            <li data-i18n="t2f6">Priorisierter Südtirol-Support &amp; 36-Monate-Preisgarantie</li>
+          </ul>
+          <a href="#demo" class="btn btn-primary pick-plan" data-plan="Riserva" data-i18n="btnChoose2">Demo für Riserva anfragen</a>
+        </div>
+
+        <div class="tier">
+          <h3 class="tier-name serif">Gran Cru</h3>
+          <div class="tier-sub" data-i18n="t3sub">Hotelgruppen, mehrere Outlets &amp; individuelle Integrationen</div>
+          <div class="tier-price" data-i18n="customPrice">Auf Anfrage</div>
+          <div class="tier-setup" data-i18n="t3setup">Maßgeschneidertes 3-Jahres-Angebot</div>
+          <ul>
+            <li data-i18n="t3f1">Mehrere Hotels &amp; unbegrenzte Lagerorte</li>
+            <li data-i18n="t3f2">Spezialtarife für Saisonbetriebe (7–9 Monate)</li>
+            <li data-i18n="t3f3">Persönliches Onboarding vor Ort in Südtirol</li>
+            <li data-i18n="t3f4">Individuelle Schnittstellen &amp; Sonderwünsche</li>
+          </ul>
+          <a href="#demo" class="btn btn-outline-dark pick-plan" data-plan="Gran Cru" data-i18n="btnChoose3">Individuelles Angebot anfragen</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" id="demo">
+    <div class="demo-box">
+      <div class="sec-head" style="margin-bottom:26px;">
+        <h2 class="serif" data-i18n="demoTitle">Kostenlose Live-Demo für Ihr Hotel anfragen</h2>
+        <p data-i18n="demoSub">Hinterlassen Sie Ihre Kontaktdaten—wir melden uns persönlich per Telefon oder E-Mail für eine 15-minütige Präsentation.</p>
+      </div>
+      <form id="demoForm" class="form-grid">
+        <div class="field">
+          <label for="lHotel" data-i18n="lblHotel">Name des Hotels / Restaurants *</label>
+          <input id="lHotel" name="hotel_name" required placeholder="z.B. Hotel Panorama Meran" />
+        </div>
+        <div class="field">
+          <label for="lContact" data-i18n="lblContact">Ansprechpartner (Inhaber / F&amp;B / Sommelier) *</label>
+          <input id="lContact" name="contact_name" required placeholder="Vor- und Nachname" />
+        </div>
+        <div class="field">
+          <label for="lPhone" data-i18n="lblPhone">Telefon / WhatsApp *</label>
+          <input id="lPhone" name="phone" type="tel" required placeholder="+39 333 ..." />
+        </div>
+        <div class="field">
+          <label for="lEmail" data-i18n="lblEmail">E-Mail *</label>
+          <input id="lEmail" name="email" type="email" required placeholder="info@hotel.it" />
+        </div>
+        <div class="field">
+          <label for="lLabels" data-i18n="lblLabels">Anzahl Weinetiketten</label>
+          <select id="lLabels" name="wine_labels">
+            <option value="100-500">100 – 500</option>
+            <option value="500-1500" selected>500 – 1.500</option>
+            <option value="1500+">1.500+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="lPlan" data-i18n="lblPlan">Gewünschtes Paket</label>
+          <select id="lPlan" name="plan">
+            <option value="Classico">Classico (€ 100/Mo)</option>
+            <option value="Riserva" selected>Riserva (€ 150/Mo)</option>
+            <option value="Gran Cru">Gran Cru (Custom)</option>
+          </select>
+        </div>
+        <div class="field span-2">
+          <label for="lNotes" data-i18n="lblNotes">Nachricht / Anzahl iPads / Bestehendes System (optional)</label>
+          <textarea id="lNotes" name="notes" rows="3" placeholder="z.B. 12 iPads im Restaurant, aktuell Excel/EnoWeb..."></textarea>
+        </div>
+        <div class="field span-2">
+          <button type="submit" class="btn btn-primary" id="submitLeadBtn" style="padding:14px;font-size:16px;" data-i18n="btnSubmit">Kostenlose Demo anfragen →</button>
+        </div>
+      </form>
+      <div id="leadSuccess" class="success-box" hidden></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>Kevman Vino</strong> — Hospitality Wine Intelligence • Alto Adige / Südtirol, Italia • EU-GDPR Compliant</div>
+      <div style="display:flex;gap:18px;">
+        <a href="/ipad" target="_blank">iPad Demo</a>
+        <a href="/app">Client Login</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/landing.js?v=20261217"></script>
+</body>
+</html>

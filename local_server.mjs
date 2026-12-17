@@ -83,7 +83,8 @@ function getBootstrap() {
   }
 
   const audit_logs = db.prepare('SELECT ts, user, method, path, summary FROM audit_logs ORDER BY id DESC LIMIT 60').all();
-  return { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs };
+  const leads = db.prepare('SELECT * FROM leads ORDER BY id DESC LIMIT 200').all();
+  return { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs, leads };
 }
 
 function isOutboundCausale(causale) {
@@ -132,6 +133,24 @@ const server = http.createServer(async (req, res) => {
           producers: b.producers,
           wines: b.wines.filter(w => w.active_on_list && Number(w.total_stock) > 0),
         });
+      }
+
+      if (req.method === 'POST' && pathname === '/api/leads') {
+        const b = await readBody(req);
+        const r = db.prepare(`INSERT INTO leads (hotel_name, contact_name, phone, email, wine_labels, ipads_count, plan, lang, notes, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Nuovo', ?)`)
+          .run(b.hotel_name || '', b.contact_name || '', b.phone || '', b.email || '', b.wine_labels || '500-1500', b.ipads_count || '5-15', b.plan || 'Riserva', b.lang || 'de', b.notes || '', new Date().toISOString());
+        return json(res, 201, { ok: true, id: Number(r.lastInsertRowid) });
+      }
+      if (req.method === 'PUT' && /^\/api\/leads\/\d+$/.test(pathname)) {
+        const id = Number(pathname.split('/').pop());
+        const b = await readBody(req);
+        db.prepare('UPDATE leads SET status = ? WHERE id = ?').run(b.status || 'Nuovo', id);
+        return json(res, 200, { ok: true });
+      }
+      if (req.method === 'DELETE' && /^\/api\/leads\/\d+$/.test(pathname)) {
+        const id = Number(pathname.split('/').pop());
+        db.prepare('DELETE FROM leads WHERE id = ?').run(id);
+        return json(res, 200, { ok: true });
       }
 
       if (req.method === 'PUT' && pathname === '/api/company') {
@@ -381,8 +400,12 @@ const server = http.createServer(async (req, res) => {
       return json(res, 404, { error: 'Not found' });
     }
 
-    // Static files
-    const mappedPath = pathname === '/' ? 'index.html' : (pathname === '/ipad' || pathname === '/carta' ? 'ipad.html' : pathname);
+    // Static files: / -> Marketing Landing Page, /app -> Admin Dashboard, /ipad -> Guest iPad App
+    const mappedPath = pathname === '/'
+      ? 'landing.html'
+      : (pathname === '/app'
+        ? 'index.html'
+        : (pathname === '/ipad' || pathname === '/carta' ? 'ipad.html' : pathname));
     let filePath = path.join(PUBLIC_DIR, mappedPath);
     if (!filePath.startsWith(PUBLIC_DIR)) {
       res.writeHead(403);

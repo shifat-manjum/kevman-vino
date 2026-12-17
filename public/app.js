@@ -17,6 +17,7 @@ const I18N = {
     navCarte: 'Carte Vini',
     navImporta: 'Importa da EnoWeb',
     navAudit: 'Registro Attività',
+    navLeads: 'Leads Hotel (CRM)',
     navTermini: 'Termini & Contratto',
     footerTerms: 'Termini & Condizioni • Contratto 36 Mesi • GDPR',
     btnExportExcel: '⬇ Esporta Excel / CSV',
@@ -166,6 +167,7 @@ const I18N = {
     navCarte: 'Wine lists',
     navImporta: 'Import from EnoWeb',
     navAudit: 'Activity Audit Log',
+    navLeads: 'Hotel Leads (CRM)',
     navTermini: 'Terms & 3-Yr Contract',
     footerTerms: 'Terms & Conditions • 36-Month Agreement • GDPR',
     btnExportExcel: '⬇ Export Excel / CSV',
@@ -315,6 +317,7 @@ const I18N = {
     navCarte: 'Weinkarten',
     navImporta: 'Import aus EnoWeb',
     navAudit: 'Aktivitätsprotokoll',
+    navLeads: 'Hotel-Leads (CRM)',
     navTermini: 'AGB & 3-Jahres-Vertrag',
     footerTerms: 'AGB & Lizenzvertrag (36 Monate) • DSGVO',
     btnExportExcel: '⬇ Excel / CSV Export',
@@ -1213,6 +1216,66 @@ function renderImporta() {
   };
 }
 
+function renderLeads() {
+  const leads = state.data.leads || [];
+  $('#pageTitle').textContent = t('navLeads');
+  $('#breadcrumb').textContent = `Home > ${t('secAttivita')} > ${t('navLeads')}`;
+  $('#pageActions').innerHTML = `<a href="/" target="_blank" class="btn btn-wine">🌐 Apri Landing Page</a>`;
+
+  const statuses = ['Nuovo', 'Chiamato', 'Demo Fissata', 'Contratto Firmato', 'Perso'];
+  $('#viewRoot').innerHTML = `
+    <div class="box">
+      <div class="box-header"><h2 class="box-title">${esc(t('navLeads'))} (${leads.length})</h2></div>
+      <div class="box-body">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(t('navLeads'))}">
+          <table class="data-table">
+            <thead>
+              <tr><th>Data</th><th>Hotel</th><th>Referente</th><th>Piano / Etichette</th><th>Contatti Rapidi</th><th>Stato</th><th>Azioni</th></tr>
+            </thead>
+            <tbody>
+              ${leads.length ? leads.map(l => {
+                const digits = String(l.phone || '').replace(/[^\d]/g, '');
+                return `
+                <tr>
+                  <td data-label="Data">${esc((l.created_at || '').slice(0, 10))}</td>
+                  <td data-label="Hotel"><strong>${esc(l.hotel_name)}</strong>${l.notes ? `<br><small style="color:var(--text-muted)">${esc(l.notes)}</small>` : ''}</td>
+                  <td data-label="Referente">${esc(l.contact_name)} <span class="pill">${esc((l.lang || 'de').toUpperCase())}</span></td>
+                  <td data-label="Piano"><span class="pill pill-wine">${esc(l.plan)}</span><br><small>${esc(l.wine_labels)} labels</small></td>
+                  <td data-label="Contatti">
+                    ${l.phone ? `<a class="btn btn-sm btn-secondary" href="tel:${esc(l.phone)}">📞 ${esc(l.phone)}</a> ` : ''}
+                    ${digits ? `<a class="btn btn-sm btn-success" target="_blank" href="https://wa.me/${digits}">💬 WA</a> ` : ''}
+                    ${l.email ? `<a class="btn btn-sm btn-primary" href="mailto:${esc(l.email)}">✉️ Email</a>` : ''}
+                  </td>
+                  <td data-label="Stato">
+                    <select class="lead-status" data-id="${l.id}">
+                      ${statuses.map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </td>
+                  <td data-label="Azioni"><button type="button" class="btn btn-sm btn-danger del-lead" data-id="${l.id}">${esc(t('btnDelete'))}</button></td>
+                </tr>`;
+              }).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Nessun lead ancora. Condividi la tua Landing Page (/) con i proprietari di hotel in Alto Adige!</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+
+  for (const sel of $$('.lead-status')) {
+    sel.onchange = async () => {
+      await api(`/api/leads/${sel.dataset.id}`, { method: 'PUT', body: JSON.stringify({ status: sel.value }) });
+      await loadData();
+      flash('Stato lead aggiornato.');
+    };
+  }
+  for (const b of $$('.del-lead')) {
+    b.onclick = async () => {
+      await api(`/api/leads/${b.dataset.id}`, { method: 'DELETE' });
+      await loadData();
+    };
+  }
+}
+
 function renderAuditLog() {
   const logs = state.data.audit_logs || [];
   $('#pageTitle').textContent = t('navAudit');
@@ -1360,6 +1423,7 @@ function render() {
     case 'carte': return renderCarte();
     case 'importa': return renderImporta();
     case 'audit': return renderAuditLog();
+    case 'leads': return renderLeads();
     case 'termini': return renderTermini();
     case 'azienda':
     case 'produttori':

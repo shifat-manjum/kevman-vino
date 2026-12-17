@@ -52,6 +52,7 @@ async function getDb() {
       db.collection('movements').createIndex({ number: -1 }),
       db.collection('movement_items').createIndex({ movement_id: 1, line_no: 1 }),
       db.collection('audit_logs').createIndex({ ts: -1 }),
+      db.collection('leads').createIndex({ created_at: -1 }),
     ]).catch(() => {});
   }
   return db;
@@ -166,7 +167,7 @@ async function getBootstrap(db) {
     return bootstrapCache.data;
   }
   const noId = { projection: { _id: 0 } };
-  const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems, auditLogs] = await Promise.all([
+  const [company, warehouses, producers, allergens, winesRaw, invRaw, movementsRaw, mvItems, auditLogs, leads] = await Promise.all([
     db.collection('company_settings').findOne({ id: 1 }, noId),
     db.collection('warehouses').find({}, noId).sort({ id: 1 }).toArray(),
     db.collection('producers').find({}, noId).sort({ name: 1 }).toArray(),
@@ -176,6 +177,7 @@ async function getBootstrap(db) {
     db.collection('movements').find({}, noId).sort({ number: -1, id: -1 }).toArray(),
     db.collection('movement_items').find({}, noId).sort({ movement_id: 1, line_no: 1 }).toArray(),
     db.collection('audit_logs').find({}, noId).sort({ ts: -1 }).limit(60).toArray(),
+    db.collection('leads').find({}, noId).sort({ created_at: -1 }).limit(200).toArray(),
   ]);
 
   const prodMap = Object.fromEntries(producers.map(p => [p.id, p.name]));
@@ -229,7 +231,7 @@ async function getBootstrap(db) {
     };
   });
 
-  const result = { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs: auditLogs };
+  const result = { company, warehouses, producers, allergens, wines, inventory, movements, audit_logs: auditLogs, leads };
   bootstrapCache = { data: result, ts: Date.now() };
   return result;
 }
@@ -330,6 +332,35 @@ export default async function handler(req, res) {
         path: pathname,
         summary: b.name || b.causale || (b.delta !== undefined ? `Stock ${b.delta > 0 ? '+' : ''}${b.delta} (wine #${b.wine_id})` : (b.hotel_name || '')),
       }).catch(() => {});
+    }
+
+    if (method === 'POST' && pathname === '/api/leads') {
+      const id = await nextId(db, 'leads');
+      await db.collection('leads').insertOne({
+        id,
+        hotel_name: String(b.hotel_name || '').trim(),
+        contact_name: String(b.contact_name || '').trim(),
+        phone: String(b.phone || '').trim(),
+        email: String(b.email || '').trim(),
+        wine_labels: String(b.wine_labels || '500-1500'),
+        ipads_count: String(b.ipads_count || '5-15'),
+        plan: String(b.plan || 'Riserva'),
+        lang: String(b.lang || 'de'),
+        notes: String(b.notes || '').trim(),
+        status: 'Nuovo',
+        created_at: new Date().toISOString(),
+      });
+      return res.status(201).json({ ok: true, id });
+    }
+    if (method === 'PUT' && /^\/api\/leads\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('leads').updateOne({ id }, { $set: { status: String(b.status || 'Nuovo') } });
+      return res.status(200).json({ ok: true });
+    }
+    if (method === 'DELETE' && /^\/api\/leads\/\d+$/.test(pathname)) {
+      const id = Number(pathname.split('/').pop());
+      await db.collection('leads').deleteOne({ id });
+      return res.status(200).json({ ok: true });
     }
 
     if (method === 'PUT' && pathname === '/api/company') {

@@ -104,6 +104,21 @@ export function initDb() {
       path TEXT NOT NULL,
       summary TEXT DEFAULT ''
     );
+
+    CREATE TABLE IF NOT EXISTS leads (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      hotel_name TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      phone TEXT DEFAULT '',
+      email TEXT DEFAULT '',
+      wine_labels TEXT DEFAULT '500-1500',
+      ipads_count TEXT DEFAULT '5-15',
+      plan TEXT DEFAULT 'Riserva',
+      lang TEXT DEFAULT 'de',
+      notes TEXT DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'Nuovo',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Safe migration for existing databases adding iPad fields
